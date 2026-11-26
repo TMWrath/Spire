@@ -144,3 +144,18 @@
  .sidebar-backdrop{display:block;position:absolute;inset:58px 0 30px;z-index:4;width:100%;min-height:0;padding:0;border:0;border-radius:0;background:#0008}
  .sidebar { position:absolute; left:0; top:58px; bottom:30px; z-index:5; width:min(420px,92vw); }
 }
+
+.sidebar .item-name[role="button"]{display:inline-block;flex:0 1 auto;justify-self:start;align-self:center;inline-size:fit-content;max-inline-size:100%;vertical-align:middle;cursor:text}
+.sidebar .library-file.sidebar-name-row,.sidebar .presentation-list-open.sidebar-name-row{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:6px}
+.sidebar .library-file.sidebar-name-row>svg,.sidebar .presentation-list-open.sidebar-name-row>svg{width:16px;height:16px;margin:0;justify-self:start}
+.sidebar .item-name[role="button"]:hover{text-decoration:underline}
+.sidebar .sidebar-name-row{cursor:pointer}
+
+.sidebar .audio-rename-title{background:none;border:0;padding:0;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+.sidebar .audio-rename-title:hover{text-decoration:underline}
+
+.sidebar .inline-rename{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;min-width:0;width:100%;cursor:default}
+.sidebar .inline-rename input{min-width:0;width:100%;box-sizing:border-box}
+.sidebar .inline-rename button{padding:2px 5px;min-width:24px}
+.sidebar .inline-rename small{grid-column:1/-1;white-space:normal}
+.sidebar .presentation-list-open:has(.inline-rename)>span{width:100%;min-width:0}
