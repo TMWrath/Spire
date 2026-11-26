@@ -5,7 +5,7 @@ import {initialWidget,packWidget,wikiTypes,wikiWidget,WikiAttributes,WikiInfobox
 import {BookOpen,FilePlus,ChevronRight,Home,List,Pencil} from 'lucide-react';
 import {safePath,metadata,setProperty,type Note} from '../shared/model';
 
-import {ItemName} from './TreeItemParts';
+import {CollectionFileRow} from './TreeItemParts';
 
 export const isWikiPage=(path:string)=>/^(?:Projects\/[^/]+\/)?Wiki\/.+\.md$/.test(path);
 
@@ -21,7 +21,7 @@ export function WikiPanel({project,notes,onOpen,onCreate,onBack,onRename}:{proje
  {name!==null&&<form onSubmit={async e=>{e.preventDefault();if(busy)return;const stem=name.trim().replace(/\.md$/i,'');const path=prefix+stem+'.md';if(!stem||/[\\/]/.test(stem)||!safePath.safeParse(path).success){setError('Enter a valid page title.');return;}setBusy(true);setError('');try{await onCreate(path);setName(null);setQuery('');}catch(e){setError(e instanceof Error?e.message:'Could not create page.');}finally{setBusy(false);}}}>
  <label>Page title<input autoFocus required value={name} onChange={e=>setName(e.target.value)}/></label><button type="submit" disabled={busy}>Create page</button><button type="button" disabled={busy} onClick={()=>{setName(null);setError('');}}>Cancel</button>{error&&<p role="alert">{error}</p>}</form>}
  <label className="search"><input aria-label="Search wiki" placeholder="Search wiki" value={query} onChange={e=>setQuery(e.target.value)}/></label>
- {visible.map(n=><div className="library-file sidebar-name-row" role="button" tabIndex={0} aria-label={title(n)} key={n.id} onClick={()=>onOpen(n)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onOpen(n);}}}><BookOpen aria-hidden="true"/><ItemName direct path={n.path} onRename={()=>onRename(n)}>{title(n)}</ItemName></div>)}
+ <nav className="collection-file-tree" aria-label="Wiki pages">{visible.map(n=><CollectionFileRow key={n.id} path={n.path} name={title(n)} icon={<BookOpen/>} onRename={()=>onRename(n)} onOpen={()=>onOpen(n)}/>)}</nav>
  {!visible.length&&<p className="muted">{query?'No matching pages.':'No wiki pages yet.'}</p>}
  </section>;
 }
