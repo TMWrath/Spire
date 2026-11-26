@@ -58,7 +58,7 @@ async function composerLayout(page:Page,username:string){
  await expect(dialog.getByLabel('Transcription language')).toBeVisible();
  await expect(dialog.getByLabel('Transcript mode')).toHaveValue('verbatim');
  await expect(dialog.getByLabel('Vocabulary hints')).toBeVisible();
- await expect(dialog.getByLabel('Transcript file path')).toBeVisible();
+ await expect(dialog.getByLabel('Audio Note name')).toBeVisible();
  await expect(dialog.getByRole('button',{name:'Details & Limits'})).toHaveAttribute('aria-expanded','false');
  await dialog.getByRole('button',{name:'Details & Limits'}).click();
  await expect(dialog.getByText('Max 15 min')).toBeVisible();
@@ -95,7 +95,7 @@ test('Quick audio records in place and creates the dated Audio Note on the secon
  await page.getByRole('button',{name:'Toggle folders'}).click();
  await page.getByRole('button',{name:'Create',exact:true}).click();
  await page.getByRole('dialog',{name:'Create from file'}).getByRole('button',{name:/Audio Note/}).click();
- await expect(page.getByLabel('Transcript file path')).toHaveValue('Audio Notes/Audio Note.md');
+ await expect(page.getByLabel('Audio Note name')).toHaveValue('Audio Note');
  await page.getByRole('button',{name:'Close Audio Note'}).click();
 });
 test('Audio Note is offered from Files and converts without replacing the original',async({page})=>journey(page,'audio-note-desktop'));
