@@ -446,7 +446,11 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await editor.getByRole('button',{name:'Insert table'}).click();
  const image=await addSection('image','Photo');
  await image.getByLabel('Upload image').setInputFiles({name:'pixel.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jKp0AAAAASUVORK5CYII=','base64')});
- await image.getByLabel('Caption').fill('Tiny photo');
+   await image.getByLabel('Caption').fill('Tiny photo');
+   const gallery=await addSection('gallery','Album');
+   const buffer=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jKp0AAAAASUVORK5CYII=','base64');
+   await gallery.getByLabel('Upload photos').setInputFiles(['first.png','second.png'].map(name=>({name,mimeType:'image/png',buffer})));
+   await expect(gallery.getByRole('button',{name:'Remove photo 2'})).toBeEnabled();
  await addSection('list','Supplies');
  const checklist=view.getByRole('region',{name:'Supplies list',exact:true});
  await checklist.getByRole('textbox',{name:'New list item'}).fill('Pack supplies');
@@ -473,6 +477,9 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await view.getByRole('button',{name:'Save page'}).click();
  await expect(view.getByRole('button',{name:'Save page'})).toBeDisabled();
  await view.getByRole('tab',{name:'Wiki',exact:true}).click();
+ const photos=view.locator('.wiki-gallery img');
+ await expect(photos).toHaveCount(2);
+ await expect.poll(()=>photos.evaluateAll(imgs=>imgs.every(img=>img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>0))).toBe(true);
  await expect(view.locator('.wiki-section.wiki-subsection')).toContainText('Nested detail');
  await expect(view.locator('.wiki-infobox dd')).toHaveText(['Green | gold','2000-07-16','25']);
  const age=view.locator('.wiki-infobox > div').filter({has:page.getByText('aGe',{exact:true})}).locator('dd');

@@ -7,10 +7,10 @@ import {ListView} from './ListView';
 import {TableEditor} from './TableEditor';
 import {findManagedTableAt,managedTableMarkdown} from '../shared/managed-table';
 
-export const wikiTypes={text:'Text',list:'List',infobox:'Infobox',attributes:'Attribute List',image:'Image',table:'Table',markdown:'Direct Markdown'} as const;
+export const wikiTypes={text:'Text',list:'List',infobox:'Infobox',attributes:'Attribute List',image:'Image',gallery:'Gallery',table:'Table',markdown:'Direct Markdown'} as const;
 export type WikiType=keyof typeof wikiTypes;
 export function wikiWidget(body:string){
- const marker=/^<!-- spire-wiki:(rich-text|text|list|infobox|attributes|image|table|markdown) -->\r?\n(?:\r?\n)?/.exec(body);
+ const marker=/^<!-- spire-wiki:(rich-text|text|list|infobox|attributes|image|gallery|table|markdown) -->\r?\n(?:\r?\n)?/.exec(body);
  const rich=marker?.[1]==='rich-text';
  return {type:(rich?'text':marker?.[1]??'markdown') as WikiType,value:marker?body.slice(marker[0].length).replace(rich||['list','attributes'].includes(marker[1])?/\n*<!-- \/spire-wiki:(?:rich-text|list|attributes) -->\s*$/:/$^/,''):body,typed:!!marker,rich};
 }
@@ -64,6 +64,13 @@ export function WikiSectionEditor({body,name,onChange,attachments,upload,onBusy,
  const {type,value,typed}=wikiWidget(body);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[tableOpen,setTableOpen]=useState(true);
  const update=(next:string)=>onChange(typed?packWidget(type,next):next);
+ if(type==='gallery'){
+  const photos=value.trim().split(/\r?\n\s*\n/).filter(Boolean);
+  const relative=(a:string)=>'../'.repeat(depth)+encodePath(a);
+  const photo=(path:string,label:string)=>`![${escapeText(label)}](<${relative(path)}>)`;
+  const save=(next:string[])=>update(next.length?next.join('\n\n')+'\n\n':'');
+  return <div className="wiki-gallery-editor"><ol>{photos.map((entry,i)=><li key={i}>{unescapeText(/^!\[([^\]]*)\]/.exec(entry)?.[1]||'Photo')} <button type="button" disabled={busy} onClick={()=>save(photos.filter((_,j)=>i!==j))}>Remove photo {i+1}</button></li>)}</ol><label>Add existing photo <select value="" disabled={busy} onChange={e=>{const path=e.target.value;if(path)save([...photos,photo(path,path.split('/').pop()??path)]);}}><option value="">Choose a photo</option>{attachments.map(path=><option key={path} value={path}>{path}</option>)}</select></label><label>Upload photos <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={async e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value='';if(!files.length)return;setError('');setBusy(true);onBusy(true);const next=[...photos],failed:string[]=[];try{for(const file of files){try{next.push(photo(await upload(file),file.name.replace(/[\r\n]/g,' ')));}catch{failed.push(file.name);}}if(next.length>photos.length)save(next);if(failed.length)setError(`Could not upload: ${failed.join(', ')}`);}finally{setBusy(false);onBusy(false);}}}/></label>{error&&<p role="alert">{error}</p>}</div>;
+ }
  if(type==='text')return <WikiTextEditor note={{...note,content:value}} notes={notes} name={name} attachments={attachments} onChange={next=>onChange(`<!-- spire-wiki:rich-text -->\n\n${next}\n\n<!-- /spire-wiki:rich-text -->\n\n`)}/>;
  if(type==='markdown')return <label className="wiki-widget-body">{name} Markdown<textarea className="wiki-markdown-input" value={value} onChange={e=>update(e.target.value)}/></label>;
  if(type==='list')return <ListView embeddedTitle={name} note={{...note,content:value}} uploadImage={async file=>{onBusy(true);try{return await upload(file);}finally{onBusy(false);}}} onSave={async content=>update(content)}/>;
