@@ -7,6 +7,7 @@
 .project-sheet img[data-loaded=true]{opacity:1}
 .project-sheet::after{content:'';z-index:-1;background:linear-gradient(transparent 40%,#111115ee)}
 .project-sheet-title{max-width:100%;font:700 clamp(1rem,4cqw,2.25rem)/1.1 Georgia,serif;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.project-sheets .project-sheet{transform:scale(var(--sheet-scale,1));transition:transform 90ms ease-out}}
 .project-sheet:focus-visible{outline:2px solid white;outline-offset:-4px}
 
 @media (hover:hover) and (pointer:fine){.project-sheets-rail{min-width:0;scroll-snap-type:none;user-select:none}}

@@ -1,8 +1,18 @@
-import {useRef} from 'react';
+import {useLayoutEffect,useRef} from 'react';
 import './project-sheets.css';
 
 export function ProjectSheets({projects,onOpen}:{projects:string[];onOpen:(name:string)=>void}){
  const rail=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{
+  const bar=rail.current;if(!bar)return;
+  const cards=Array.from(bar.children) as HTMLElement[];let frame=0;
+  const paint=()=>{frame=0;const center=bar.getBoundingClientRect().left+bar.clientWidth/2;
+   const scales=cards.map(card=>{const box=card.getBoundingClientRect();const t=Math.max(0,1-Math.abs(box.left+box.width/2-center)/Math.max(1,card.offsetWidth+16));return .82+.18*t*t*(3-2*t);});
+   cards.forEach((card,i)=>card.style.setProperty('--sheet-scale',scales[i].toFixed(4)));};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(paint);};
+  const observer=new ResizeObserver(schedule);observer.observe(bar);if(cards[0])observer.observe(cards[0]);bar.addEventListener('scroll',schedule,{passive:true});paint();
+  return ()=>{observer.disconnect();bar.removeEventListener('scroll',schedule);cancelAnimationFrame(frame);};
+ },[projects]);
  return <section className="project-sheets" aria-label="Projects carousel">
   {!projects.length?<p>No projects yet.</p>:<div className="project-sheets-rail" ref={rail}>
    {projects.map((name,index)=><button key={name} className="project-sheet" type="button" onClick={()=>onOpen(name)} onKeyDown={event=>{
