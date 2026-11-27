@@ -1,3 +1,4 @@
+import {ButtonCarousel} from './ButtonCarousel';
 import {CollectionFileRow,ItemName} from './TreeItemParts';
 import React,{useMemo,useState} from 'react';
 import {ArrowLeft,FileText,List as ListIcon,Mic,Pencil,Trash2} from 'lucide-react';
@@ -33,7 +34,7 @@ export function ListsCollection({focusCreate=false,scope,notes,onBack,onOpen,onC
 export function AudioNotesCollection({scope,notes,onBack,onOpen,onCreate,onRename,onDelete,onRenameTitle}:{scope:Scope;notes:Note[];onBack:()=>void;onOpen:(note:Note)=>void;onCreate:()=>void;onRename:(note:Note)=>void;onRenameTitle:(note:Note)=>void;onDelete:(note:Note)=>Promise<void>}){
  const audio=useMemo(()=>notes.filter(note=>!note.deleted&&audioNoteData(note.content)),[notes]);
  return <section className="workspace-collection presentation-collection" role="region" aria-label={`Audio Notes in ${label(scope)}`}>{scope.kind!=='files'&&<header className="collection-header"><button type="button" aria-label={`Back to ${backLabel(scope)}`} onClick={onBack}><ArrowLeft/></button><h2>{label(scope)} Audio Notes</h2></header>}
-  <div className="audio-note-create"><button type="button" className="primary" onClick={onCreate}><Mic/>New Audio Note</button></div>
+  {scope.kind==='project'&&<div className="files-action-rows"><ButtonCarousel className="project-section-rail files-section-rail" role="group" aria-label={`${scope.project} audio creation actions`}><button type="button" className="project-tasks-link" onClick={onCreate}><Mic aria-hidden="true"/><span>Add New Audio Note</span></button></ButtonCarousel></div>}
   <div className="audio-note-player-list">{audio.map(note=>{const data=audioNoteData(note.content)!;return <article key={note.id}><StandaloneAudioTrack titleControl={<ItemName direct path={note.path} onRename={()=>onRenameTitle(note)}>{note.path.split('/').at(-1)?.replace(/\.md$/i,'')}</ItemName>} name={note.path.split('/').at(-1)?.replace(/\.md$/i,'')||'Audio Note'} url={attachmentUrl(data.audioPath)} menuActions={[{label:'Open note',run:()=>onOpen(note)},{label:'Edit',run:()=>onRename(note)},{label:'Delete',run:()=>void onDelete(note)}]}/></article>;})}</div>{!audio.length&&<p className="muted">No Audio Notes in this {scope.kind==='files'?'Files scope':'project'} yet.</p>}
  </section>;
 }
