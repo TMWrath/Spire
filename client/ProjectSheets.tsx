@@ -21,7 +21,7 @@ export function ProjectSheets({projects,onOpen}:{projects:string[];onOpen:(name:
     event.preventDefault();
     const next=rail.current?.children[Math.max(0,Math.min(target,projects.length-1))] as HTMLButtonElement|undefined;
     next?.focus({preventScroll:true});
-    next?.scrollIntoView({block:'nearest',inline:'center'});
+    next?.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
    }}>
     <img alt="" loading="lazy" draggable={false} src={'/api/project-overview/'+encodeURIComponent(name)+'/background'} onLoad={event=>{event.currentTarget.dataset.loaded='true';}}/>
     <span className="project-sheet-title">{name}</span>
