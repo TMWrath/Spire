@@ -173,3 +173,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .inline-search-results small{display:block;opacity:.75}
 
 .continuous-actions{overscroll-behavior-x:contain;overflow-anchor:none;scrollbar-width:none}.action-cycle{display:flex;flex:0 0 max-content;align-items:inherit;gap:inherit}.action-cycle>*{flex-shrink:0}
+
+/* Mouse users need a visible, draggable control on horizontal rails. */
+@media (any-hover:hover) and (any-pointer:fine){
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail){scrollbar-width:auto;scrollbar-color:auto}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail)::-webkit-scrollbar{display:block;height:14px}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail)::-webkit-scrollbar-track{background:#282828}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail)::-webkit-scrollbar-thumb{background:#aaa;border:2px solid #282828;border-radius:8px}
+}
