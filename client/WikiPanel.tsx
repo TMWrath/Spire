@@ -3,26 +3,22 @@ import {ListView} from './ListView';
 import {createPortal} from 'react-dom';
 import {initialWidget,packWidget,wikiTypes,wikiWidget,WikiAttributes,WikiInfobox,WikiSectionEditor,type WikiType} from './WikiSectionEditor';
 import {BookOpen,FilePlus,ChevronRight,Home,List,Pencil} from 'lucide-react';
-import {safePath,metadata,setProperty,type Note} from '../shared/model';
+import {metadata,setProperty,type Note} from '../shared/model';
 
 import {CollectionFileRow} from './TreeItemParts';
 
 export const isWikiPage=(path:string)=>/^(?:Projects\/[^/]+\/)?Wiki\/.+\.md$/.test(path);
 
-export function WikiPanel({project,notes,onOpen,onCreate,onBack,onRename}:{project?:string;notes:Note[];onOpen:(note:Note)=>void;onCreate:(path:string)=>Promise<void>;onBack?:()=>void;onRename:(note:Note)=>void}){
- const [query,setQuery]=useState(''),[name,setName]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+export function WikiPanel({project,notes,onOpen,onCreate,onBack,onRename}:{project?:string;notes:Note[];onOpen:(note:Note)=>void;onCreate:()=>Promise<void>;onBack?:()=>void;onRename:(note:Note)=>void}){
  const prefix=project?`Projects/${project}/Wiki/`:'Wiki/';
  const pages=notes.filter(n=>!n.deleted&&n.path.startsWith(prefix)&&n.path.endsWith('.md'));
  const title=(n:Note)=>n.path.slice(prefix.length,-3);
- const visible=pages.filter(n=>`${title(n)}\n${n.content}`.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>Number(title(b)==='Home')-Number(title(a)==='Home')||title(a).localeCompare(title(b)));
+ const visible=pages.sort((a,b)=>Number(title(b)==='Home')-Number(title(a)==='Home')||title(a).localeCompare(title(b)));
  return <section id={project?undefined:'sidebar-wiki'} role={project?'region':'tabpanel'} aria-label={project?`${project} Wiki`:'Wiki'} className="sidebar-library journal-list">
  {onBack&&<button type="button" onClick={onBack}>Back to {project}</button>}
- <div className="files-action-rows"><div className="project-section-rail files-section-rail" role="group" aria-label={project?`${project} Wiki creation actions`:'Files creation actions'}><button type="button" className="project-tasks-link" onClick={()=>{setError('');setName(pages.length?'':'Home');}}><FilePlus aria-hidden="true"/><span>Add Wiki</span></button></div></div>
- {name!==null&&<form onSubmit={async e=>{e.preventDefault();if(busy)return;const stem=name.trim().replace(/\.md$/i,'');const path=prefix+stem+'.md';if(!stem||/[\\/]/.test(stem)||!safePath.safeParse(path).success){setError('Enter a valid page title.');return;}setBusy(true);setError('');try{await onCreate(path);setName(null);setQuery('');}catch(e){setError(e instanceof Error?e.message:'Could not create page.');}finally{setBusy(false);}}}>
- <label>Page title<input autoFocus required value={name} onChange={e=>setName(e.target.value)}/></label><button type="submit" disabled={busy}>Create page</button><button type="button" disabled={busy} onClick={()=>{setName(null);setError('');}}>Cancel</button>{error&&<p role="alert">{error}</p>}</form>}
- <label className="search"><input aria-label="Search wiki" placeholder="Search wiki" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+ <div className="files-action-rows"><div className="project-section-rail files-section-rail" role="group" aria-label={project?`${project} Wiki creation actions`:'Files creation actions'}><button type="button" className="project-tasks-link" onClick={()=>void onCreate()}><FilePlus aria-hidden="true"/><span>Add Wiki</span></button></div></div>
  <nav className="collection-file-tree" aria-label="Wiki pages">{visible.map(n=><CollectionFileRow key={n.id} path={n.path} name={title(n)} icon={<BookOpen/>} onRename={()=>onRename(n)} onOpen={()=>onOpen(n)}/>)}</nav>
- {!visible.length&&<p className="muted">{query?'No matching pages.':'No wiki pages yet.'}</p>}
+ {!visible.length&&<p className="muted">No wiki pages yet.</p>}
  </section>;
 }
 
