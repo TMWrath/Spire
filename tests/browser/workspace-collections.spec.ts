@@ -401,7 +401,11 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await personal.getByRole('textbox',{name:'New name'}).fill('Personal memory');
  await personal.getByRole('textbox',{name:'New name'}).press('Enter');
  await expect(personal.getByRole('button',{name:'Personal memory',exact:true})).toBeVisible();
- await personal.getByRole('button',{name:'Open Wiki/Personal memory.md',exact:true}).dblclick();
+ const fileLabel=personal.getByRole('button',{name:'Open Wiki/Personal memory.md',exact:true});
+ await fileLabel.dispatchEvent('pointerdown',{pointerType:'touch',button:0});
+ await expect(page.getByRole('textbox',{name:'New name'})).toBeFocused(); // Before release or click.
+ await page.getByRole('button',{name:'Cancel rename'}).click();
+ await fileLabel.dblclick();
  const rename=personal.getByRole('textbox',{name:'New name',exact:true});
  await expect(rename).toBeFocused();
  await rename.fill('Renamed memory');
