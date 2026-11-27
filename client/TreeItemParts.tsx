@@ -1,6 +1,10 @@
 import React,{useEffect,useRef,useContext,useState} from 'react';
 import {FileText,Folder} from 'lucide-react';
 
+export function CollectionFileRow({path,name,icon,onOpen,onRename}:{path:string;name:string;icon:React.ReactNode;onOpen:()=>void;onRename:()=>void}){
+ return <div className="tree-file-row"><div className="note-link" role="button" tabIndex={0} aria-label={name} title={path} onClick={onOpen} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onOpen();}}}><span className="item-drag-handle item-drag-handle-file" aria-hidden="true">{icon}</span><ItemName direct path={path} onRename={onRename}>{name}</ItemName></div></div>;
+}
+
 /** Only the icon owns drag pickup. Names remain scrollable and independently renameable. */
 export function ItemIcon({kind,path,onStart,onMove,onEnd}:{kind:'file'|'folder';path:string;onStart:(e:React.PointerEvent)=>void;onMove:(e:React.PointerEvent)=>void;onEnd:(e:React.PointerEvent)=>void}){
  return <span className={`item-drag-handle item-drag-handle-${kind}`} aria-label={`Drag ${kind} ${path}`} title="Hold and move to drag" onPointerDown={e=>{e.stopPropagation();onStart(e);}} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd} onContextMenu={e=>e.preventDefault()}>{kind==='file'?<FileText/>:<Folder/>}</span>;
