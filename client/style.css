@@ -183,3 +183,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 @media (hover:hover) and (pointer:fine){.recent-file-carousel{scroll-snap-type:none;user-select:none}}
+
+.recent-file-carousel.continuous-actions{scroll-snap-type:none}.recent-file-carousel .recent-file-card{width:clamp(148px,22vw,184px)}
