@@ -10,7 +10,7 @@ import {CollectionFileRow} from './TreeItemParts';
 
 export const isWikiPage=(path:string)=>/^(?:Projects\/[^/]+\/)?Wiki\/.+\.md$/.test(path);
 
-export function WikiPanel({project,notes,onOpen,onBack,onRename,onDelete}:{project?:string;notes:Note[];onOpen:(note:Note)=>void;onBack?:()=>void;onRename:(note:Note)=>void;onDelete:(note:Note)=>void}){
+export function WikiPanel({collectionRows,project,notes,onOpen,onBack,onRename,onDelete}:{collectionRows:(directory:string,itemsLabel:string,notes:Note[],row:(note:Note)=>React.ReactNode)=>React.ReactNode;project?:string;notes:Note[];onOpen:(note:Note)=>void;onBack?:()=>void;onRename:(note:Note)=>void;onDelete:(note:Note)=>void}){
  const prefix=project?`Projects/${project}/Wiki/`:'Wiki/';
  const pages=notes.filter(n=>!n.deleted&&n.path.startsWith(prefix)&&n.path.endsWith('.md'));
  const title=(n:Note)=>n.path.slice(prefix.length,-3);
@@ -18,7 +18,7 @@ export function WikiPanel({project,notes,onOpen,onBack,onRename,onDelete}:{proje
  return <section id={project?undefined:'sidebar-wiki'} role={project?'region':'tabpanel'} aria-label={project?`${project} Wiki`:'Wiki'} className="sidebar-library journal-list">
  {onBack&&<button type="button" onClick={onBack}>Back to {project}</button>}
  
- <nav className="collection-file-tree" aria-label="Wiki pages">{visible.map(n=><CollectionFileRow key={n.id} path={n.path} name={title(n)} icon={<BookOpen/>} onDelete={()=>onDelete(n)} onRename={()=>onRename(n)} onOpen={()=>onOpen(n)}/>)}</nav>
+ <nav className="collection-file-tree" aria-label="Wiki pages">{collectionRows(prefix.slice(0,-1),"wiki pages",visible,n=><CollectionFileRow key={n.id} path={n.path} name={title(n)} icon={<BookOpen/>} onDelete={()=>onDelete(n)} onRename={()=>onRename(n)} onOpen={()=>onOpen(n)}/>)}</nav>
  {!visible.length&&<p className="muted">No wiki pages yet.</p>}
  </section>;
 }
