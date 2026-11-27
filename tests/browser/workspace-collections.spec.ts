@@ -401,7 +401,7 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await personal.getByRole('textbox',{name:'New name'}).fill('Personal memory');
  await personal.getByRole('textbox',{name:'New name'}).press('Enter');
  await expect(personal.getByRole('button',{name:'Personal memory',exact:true})).toBeVisible();
- await personal.getByRole('button',{name:'Rename Wiki/Personal memory.md',exact:true}).click();
+ await personal.getByRole('button',{name:'Open Wiki/Personal memory.md',exact:true}).dblclick();
  const rename=personal.getByRole('textbox',{name:'New name',exact:true});
  await expect(rename).toBeFocused();
  await rename.fill('Renamed memory');
