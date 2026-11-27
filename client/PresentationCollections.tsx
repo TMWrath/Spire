@@ -14,7 +14,7 @@ type Scope={kind:'files'}|{kind:'project';project:string};
 const label=(scope:Scope)=>scope.kind==='files'?'Files':scope.project;
 const backLabel=(scope:Scope)=>scope.kind==='files'?'files':scope.project;
 
-export function ListsCollection({focusCreate=false,scope,notes,onBack,onOpen,onCreate,onRename}:{focusCreate?:boolean;scope:Scope;notes:Note[];onRename:(note:Note)=>void;onBack:()=>void;onOpen:(note:Note)=>void;onCreate:(path:string,content:string)=>Promise<void>}){
+export function ListsCollection({focusCreate=false,scope,notes,onBack,onOpen,onCreate,onRename,onDelete}:{focusCreate?:boolean;scope:Scope;notes:Note[];onDelete:(note:Note)=>void;onRename:(note:Note)=>void;onBack:()=>void;onOpen:(note:Note)=>void;onCreate:(path:string,content:string)=>Promise<void>}){
  const lists=useMemo(()=>notes.filter(note=>!note.deleted&&filePresentation(note.content)==='list'),[notes]);
  const [filter,setFilter]=useState('');
  const labels=(note:Note)=>decodeListTags(listTagLine.exec(note.content)?.[1]);
@@ -26,7 +26,7 @@ export function ListsCollection({focusCreate=false,scope,notes,onBack,onOpen,onC
  const create=async(event:React.FormEvent)=>{event.preventDefault();const title=name.trim();if(!title)return;setBusy(true);setError('');try{if(/[\\/]/.test(title))throw Error('Enter a list name without slashes.');await onCreate(`${defaultFolder}/${title}.md`,setFilePresentation(`# ${title}\n\n- [ ] First item\n`,'list'));setName('');}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
  return <section className="workspace-collection presentation-collection" role="region" aria-label={`Lists in ${label(scope)}`}>{scope.kind!=='files'&&<header className="collection-header"><button type="button" aria-label={`Back to ${backLabel(scope)}`} onClick={onBack}><ArrowLeft/></button><h2>{label(scope)} Lists</h2></header>}
   {scope.kind==='project'&&<form className="presentation-create" onSubmit={create}><label>List name<input autoFocus={focusCreate} aria-label="List name" required value={name} onChange={e=>setName(e.target.value)} placeholder="Shopping list"/></label><button className="primary" disabled={busy||!name.trim()}><ListIcon/>Create List</button></form>}
-  {error&&<p role="alert">{error}</p>}<TagFilter label="Filter lists by tag" tags={available} value={active} onChange={setFilter}/><nav className="collection-file-tree" aria-label="List files">{shown.map(note=><CollectionFileRow key={note.id} path={note.path} name={note.path.split("/").at(-1)?.replace(/\.md$/i,"")??note.path} icon={<ListIcon/>} onRename={()=>onRename(note)} onOpen={()=>onOpen(note)}/>)}</nav>{!lists.length&&<p className="muted">No designated Lists in this {scope.kind==='files'?'Files scope':'project'} yet.</p>}
+  {error&&<p role="alert">{error}</p>}<TagFilter label="Filter lists by tag" tags={available} value={active} onChange={setFilter}/><nav className="collection-file-tree" aria-label="List files">{shown.map(note=><CollectionFileRow key={note.id} path={note.path} name={note.path.split("/").at(-1)?.replace(/\.md$/i,"")??note.path} icon={<ListIcon/>} onDelete={()=>onDelete(note)} onRename={()=>onRename(note)} onOpen={()=>onOpen(note)}/>)}</nav>{!lists.length&&<p className="muted">No designated Lists in this {scope.kind==='files'?'Files scope':'project'} yet.</p>}
  </section>;
 }
 

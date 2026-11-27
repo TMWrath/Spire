@@ -1,8 +1,8 @@
 import React,{useEffect,useRef,useContext,useState} from 'react';
-import {FileText,Folder} from 'lucide-react';
+import {FileText,Folder,Trash2} from 'lucide-react';
 
-export function CollectionFileRow({path,name,icon,onOpen,onRename}:{path:string;name:string;icon:React.ReactNode;onOpen:()=>void;onRename:()=>void}){
- return <div className="tree-file-row"><div className="note-link" role="button" tabIndex={0} aria-label={name} title={path} onClick={onOpen} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onOpen();}}}><span className="item-drag-handle item-drag-handle-file" aria-hidden="true">{icon}</span><ItemName direct path={path} onRename={onRename}>{name}</ItemName></div></div>;
+export function CollectionFileRow({path,name,icon,onOpen,onRename,onDelete}:{path:string;name:string;icon:React.ReactNode;onOpen:()=>void;onRename:()=>void;onDelete:()=>void}){
+ return <div className="tree-file-row"><div className="note-link" role="button" tabIndex={0} aria-label={name} title={path} onClick={onOpen} onKeyDown={e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onOpen();}}}><span className="item-drag-handle item-drag-handle-file" aria-hidden="true">{icon}</span><ItemName direct path={path} onRename={onRename}>{name}</ItemName></div><button type="button" className="tree-trash" aria-label={'Delete file '+path} title={'Move '+name+' to Trash'} onClick={onDelete}><Trash2 size={14}/></button></div>;
 }
 
 /** Only the icon owns drag pickup. Names remain scrollable and independently renameable. */
