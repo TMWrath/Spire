@@ -176,8 +176,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Mouse users need a visible, draggable control on horizontal rails. */
 @media (any-hover:hover) and (any-pointer:fine){
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail){scrollbar-width:auto;scrollbar-color:auto}
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail)::-webkit-scrollbar{display:block;height:14px}
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail)::-webkit-scrollbar-track{background:#282828}
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail)::-webkit-scrollbar-thumb{background:#aaa;border:2px solid #282828;border-radius:8px}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel){scrollbar-width:auto;scrollbar-color:auto}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel)::-webkit-scrollbar{display:block;height:14px}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel)::-webkit-scrollbar-track{background:#282828}
+ html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel)::-webkit-scrollbar-thumb{background:#aaa;border:2px solid #282828;border-radius:8px}
 }
+
+@media (hover:hover) and (pointer:fine){.recent-file-carousel{scroll-snap-type:none;user-select:none}}

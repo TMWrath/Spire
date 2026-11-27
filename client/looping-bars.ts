@@ -1,7 +1,7 @@
 // Delegate to scrollable control rows; leave document scrolling and text inputs alone.
 const selector='.markdown-toolbar,.note-toolbar-actions,.sidebar-tabs,.context-tabs,.project-section-rail';
 export function installLoopingBars(){
- const rail=(target:EventTarget|null)=>target instanceof Element?target.closest<HTMLElement>('.continuous-actions,.workspace-carousel,.editor-tabs,.project-sheets-rail'):null;
+ const rail=(target:EventTarget|null)=>target instanceof Element?target.closest<HTMLElement>('.continuous-actions,.workspace-carousel,.editor-tabs,.project-sheets-rail,.recent-file-carousel'):null;
  document.addEventListener('wheel',e=>{const r=rail(e.target);if(!r||e.ctrlKey||e.shiftKey||e.deltaX||!e.deltaY||r.scrollWidth<=r.clientWidth+1)return;const x=r.scrollLeft;const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?r.clientWidth:1);if(delta<0&&x<=0||delta>0&&x+r.clientWidth>=r.scrollWidth-1)return;e.preventDefault();r.scrollLeft=x+delta;},{passive:false});
  let drag:{r:HTMLElement,id:number,x:number,left:number,active:boolean}|undefined,block:HTMLElement|undefined;
  document.addEventListener('pointerdown',e=>{block=undefined;const r=rail(e.target);if(!r||e.pointerType!=='mouse'||e.button!==0||r.scrollWidth<=r.clientWidth+1||e.clientY>=r.getBoundingClientRect().top+r.clientTop+r.clientHeight)return;drag={r,id:e.pointerId,x:e.clientX,left:r.scrollLeft,active:false};});
