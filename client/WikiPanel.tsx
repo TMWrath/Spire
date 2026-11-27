@@ -1,3 +1,4 @@
+import {ButtonCarousel} from './ButtonCarousel';
 import React,{useState} from 'react';
 import {ListView} from './ListView';
 import {createPortal} from 'react-dom';
@@ -16,7 +17,7 @@ export function WikiPanel({project,notes,onOpen,onCreate,onBack,onRename}:{proje
  const visible=pages.sort((a,b)=>Number(title(b)==='Home')-Number(title(a)==='Home')||title(a).localeCompare(title(b)));
  return <section id={project?undefined:'sidebar-wiki'} role={project?'region':'tabpanel'} aria-label={project?`${project} Wiki`:'Wiki'} className="sidebar-library journal-list">
  {onBack&&<button type="button" onClick={onBack}>Back to {project}</button>}
- <div className="files-action-rows"><div className="project-section-rail files-section-rail" role="group" aria-label={project?`${project} Wiki creation actions`:'Files creation actions'}><button type="button" className="project-tasks-link" onClick={()=>void onCreate()}><FilePlus aria-hidden="true"/><span>Add Wiki</span></button></div></div>
+ <div className="files-action-rows"><ButtonCarousel className="project-section-rail files-section-rail" role="group" aria-label={project?`${project} Wiki creation actions`:'Files creation actions'}><button type="button" className="project-tasks-link" onClick={()=>void onCreate()}><FilePlus aria-hidden="true"/><span>Add Wiki</span></button></ButtonCarousel></div>
  <nav className="collection-file-tree" aria-label="Wiki pages">{visible.map(n=><CollectionFileRow key={n.id} path={n.path} name={title(n)} icon={<BookOpen/>} onRename={()=>onRename(n)} onOpen={()=>onOpen(n)}/>)}</nav>
  {!visible.length&&<p className="muted">No wiki pages yet.</p>}
  </section>;
