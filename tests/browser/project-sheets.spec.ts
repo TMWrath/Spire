@@ -24,4 +24,5 @@ test('Projects swipes to a centered sheet and opens its existing Overview',async
  const r=(await ember.boundingBox())!;expect(Math.abs(r.y+r.height/2-box.y-box.height/2)).toBeLessThan(2);expect(Math.abs(r.height-r.width*11/8)).toBeLessThan(1);
  await expect(ember.locator('img')).toHaveAttribute('data-loaded','true');await ember.tap();
  await expect(page.getByRole('heading',{name:'Ember Overview',exact:true})).toBeVisible();await expect(rail).toHaveCount(0);
+ await page.getByRole("button",{name:"Back to Projects"}).tap();await expect(rail).toBeVisible();await expect(ember).toHaveCount(1);
 });
