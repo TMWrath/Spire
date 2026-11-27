@@ -397,9 +397,9 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await tabs.getByRole('tab',{name:'General',exact:true}).click();
  await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
  const personal=page.getByRole('tabpanel',{name:'Wiki',exact:true});
- await personal.getByRole('group',{name:'Files creation actions'}).getByRole('button',{name:'Add Wiki',exact:true}).click();
- await personal.getByLabel('Page title').fill('Personal memory');
- await personal.getByRole('button',{name:'Create page'}).click();
+ await page.getByRole('group',{name:'Files creation actions'}).getByRole('button',{name:'Add Wiki',exact:true}).click();
+ await personal.getByRole('textbox',{name:'New name'}).fill('Personal memory');
+ await personal.getByRole('textbox',{name:'New name'}).press('Enter');
  await expect(personal.getByRole('button',{name:'Personal memory',exact:true})).toBeVisible();
  await personal.getByRole('button',{name:'Rename Wiki/Personal memory.md',exact:true}).click();
  const rename=personal.getByRole('textbox',{name:'New name',exact:true});
@@ -445,7 +445,8 @@ test('Project Add Group opens creation in that project',async({page})=>{
    await image.getByLabel('Caption').fill('Tiny photo');
    const gallery=await addSection('gallery','Album');
    const buffer=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jKp0AAAAASUVORK5CYII=','base64');
-   await gallery.getByLabel('Upload photos').setInputFiles(['first.png','second.png'].map(name=>({name,mimeType:'image/png',buffer})));
+   await gallery.getByLabel('Upload photos').setInputFiles(['first.png','rejected.txt','second.png'].map(name=>({name,mimeType:name.endsWith('.txt')?'text/plain':'image/png',buffer:name.endsWith('.txt')?Buffer.from('not an image'):buffer})));
+   await expect(gallery.getByRole('alert')).toContainText('rejected.txt');
    await expect(gallery.getByRole('button',{name:'Remove photo 2'})).toBeEnabled();
  await addSection('list','Supplies');
  const checklist=view.getByRole('region',{name:'Supplies list',exact:true});
@@ -471,7 +472,7 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await facts.getByLabel('Section type').selectOption('markdown');
  await view.getByRole('textbox',{name:'New subsection Markdown'}).fill('Nested detail');
  await view.getByRole('button',{name:'Save page'}).click();
- await expect(view.getByRole('button',{name:'Save page'})).toBeDisabled();
+ await expect(view.getByRole('button',{name:'Saved',exact:true})).toBeDisabled();
  await view.getByRole('tab',{name:'Wiki',exact:true}).click();
  const photos=view.locator('.wiki-gallery img');
  await expect(photos).toHaveCount(2);
@@ -491,7 +492,7 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await remove.click();
  await expect(remove).toHaveCount(0);
  await view.getByRole('button',{name:'Save page'}).click();
- await expect(view.getByRole('button',{name:'Save page'})).toBeDisabled();
+ await expect(view.getByRole('button',{name:'Saved',exact:true})).toBeDisabled();
  await view.getByRole('tab',{name:'Wiki',exact:true}).click();
  await expect(view.locator('.wiki-infobox')).toHaveCount(0);
  await expect(view.getByRole('heading',{name:'Entry heading'})).toBeVisible();
@@ -514,9 +515,22 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await project.getByRole('button',{name:'Wiki',exact:true}).click();
  const wiki=page.getByRole('region',{name:'Wiki Sample Wiki'});
  await expect(wiki.getByRole('button',{name:'Renamed memory',exact:true})).toHaveCount(0);
- await wiki.getByRole('group',{name:'Wiki Sample Wiki creation actions'}).getByRole('button',{name:'Add Wiki',exact:true}).click();
- await wiki.getByRole('button',{name:'Create page'}).click();
+ await page.getByRole('group',{name:'Wiki Sample Wiki creation actions'}).getByRole('button',{name:'Add Wiki',exact:true}).click();
+ await wiki.getByRole('textbox',{name:'New name'}).fill('Home');
+ await wiki.getByRole('textbox',{name:'New name'}).press('Enter');
  await expect(wiki.getByRole('button',{name:'Home',exact:true})).toBeVisible();
+ await wiki.getByRole('button',{name:'Home',exact:true}).locator('svg').click();
+ await view.getByRole('tab',{name:'Source',exact:true}).click();
+ const projectAlbum=await addSection('gallery','Project album');
+ const names=Array.from({length:18},(_,i)=>`test-${i}.png`);names.splice(2,0,'invalid.txt');
+ await projectAlbum.getByLabel('Upload photos').setInputFiles(names.map(name=>({name,mimeType:name.endsWith('.txt')?'text/plain':'image/png',buffer:name.endsWith('.txt')?Buffer.from('not an image'):buffer})));
+ await expect(projectAlbum.getByRole('alert')).toContainText('invalid.txt');
+ for(const width of [390,673,1440]){await page.setViewportSize({width,height:900});expect(await projectAlbum.locator('ol').evaluate(e=>e.scrollHeight>e.clientHeight)).toBe(true);await expect(projectAlbum.getByLabel('Upload photos')).toBeEnabled();}
+ await view.getByRole('button',{name:'Save page'}).click();await expect(view.getByRole('button',{name:'Saved',exact:true})).toBeDisabled();
+ await view.getByRole('tab',{name:'Wiki',exact:true}).click();
+ const strip=view.locator('.wiki-gallery');await expect(strip.locator('img')).toHaveCount(18);
+ for(const width of [390,673,1440]){await page.setViewportSize({width,height:900});expect(await strip.evaluate(e=>e.scrollWidth>e.clientWidth&&e.getBoundingClientRect().width<=innerWidth&&document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+
  await tabs.getByRole('tab',{name:'General',exact:true}).click();
  await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
  await expect(personal.getByRole('button',{name:'Home',exact:true})).toHaveCount(0);
