@@ -1,4 +1,5 @@
 import React from 'react';
+import './sidebar-tags.css';
 import {FileText,Tag,LayoutTemplate,BookOpen,FolderKanban,Trash2} from 'lucide-react';
 import {noteNavigation,type Note,type SavedTemplate} from '../shared/model';
 export type SidebarTab='files'|'journal'|'projects'|'tags'|'templates'|'sources'|'trash';
