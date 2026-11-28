@@ -32,5 +32,11 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
    await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();expect((await trigger.boundingBox())!.y).toBeCloseTo(y,0);
   }
   await page.getByRole('tab',{name:'Source',exact:true}).click();await expect(page.getByRole('button',{name:/Enlarge image/})).toHaveCount(0);await expect(page.getByRole('button',{name:'Add section'})).toBeVisible();
+  for(const name of ['Inline','Gallery','Split'])await expect(page.getByRole('button',{name:`Expand ${name}`,exact:true})).toHaveAttribute('aria-expanded','false');
+  const block=page.locator('.wiki-editor-block').filter({has:page.getByRole('button',{name:'Expand Gallery',exact:true})});
+  await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
+  await block.getByRole('button',{name:'Expand Gallery'}).click();
+  const close=page.getByRole('button',{name:'Collapse Gallery',exact:true});await expect(close).toHaveAttribute('aria-expanded','true');
+  await expect(close.locator('xpath=following-sibling::div[1]')).toBeVisible();await close.click();await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
  });
 });
