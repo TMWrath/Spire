@@ -28,5 +28,7 @@
   @media (prefers-reduced-motion: reduce) {
     .workspace > aside[data-drawer-open] { transition: none; }
   }
-  .workspace:has(> aside[data-drawer-open]) { overflow-x: clip; }
+  /* Fixed drawers use the viewport as their containing block, not .workspace. */
+  html:has(.workspace > aside[data-drawer-open]) { overflow-x: clip; }
+  .workspace:has(> aside[data-drawer-open]) { overflow-x: clip; contain: paint; }
 }
