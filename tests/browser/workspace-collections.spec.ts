@@ -104,8 +104,9 @@ test('List and item tags persist and filter independently',async({page})=>{
  const openLists=async()=>{await page.getByRole('tab',{name:'General',exact:true}).click();await page.getByRole('group',{name:'Files sections',exact:true}).getByRole('button',{name:'Lists',exact:true}).click();};
  await openLists();
  const lists=page.getByRole('region',{name:'Lists in Files',exact:true});
- await lists.getByLabel('List name',{exact:true}).fill('Tag test');
- await lists.getByRole('button',{name:'Create List',exact:true}).click();
+ await page.getByRole('button',{name:'Add List',exact:true}).click();
+ await page.getByRole('textbox',{name:'New name'}).fill('Tag test');
+ await page.getByRole('button',{name:'Save name',exact:true}).click();
  await lists.getByRole('button',{name:'Tag test',exact:true}).click();
  const view=page.getByRole('region',{name:'Tag test list',exact:true});
  const tag=async(label:string,value:string)=>{const group=view.getByRole('group',{name:label,exact:true});await expect(group.locator('details')).toHaveCount(0);await group.getByRole('textbox').fill(value);await group.getByRole('button',{name:'Add tag',exact:true}).click();await expect(group.getByRole('button',{name:`Remove ${value}`,exact:true})).toBeVisible();};
@@ -113,7 +114,14 @@ test('List and item tags persist and filter independently',async({page})=>{
  await view.getByRole('button',{name:'Edit item 1',exact:true}).click();
  await tag('List tags','Entertainment');
  await tag('Tags','Watched');
+ let release!:()=>void;
+ const pending=new Promise<void>(resolve=>{release=resolve;});
+ await page.route('**/mutate',async route=>{await pending;await route.continue();},{times:1});
  await view.getByRole('button',{name:'Update list'}).click();
+ const panel=view.getByRole('tabpanel',{name:'Source'});
+ try{await expect(panel.getByRole('status')).toHaveText('Saving…');await expect(panel.getByRole('button',{name:'Updating…'})).toBeDisabled();}finally{release();}
+ await expect(panel.getByRole('status')).toHaveText('Saved');
+ await view.getByRole('tab',{name:'List',exact:true}).click();
  await view.getByRole('textbox',{name:'New list item',exact:true}).fill('Second item');
  await view.getByRole('button',{name:'Add item',exact:true}).click();
  await expect(view.getByRole('checkbox',{name:'Second item'})).toBeVisible();
@@ -196,6 +204,8 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  await options.getByRole('switch',{name:'Item ratings'}).check();
  await options.getByRole('switch',{name:'Item hero images'}).check();
  await update.click();
+ await expect(options.getByRole('status')).toHaveText('Saved');
+ await rendered.click();
  await expect(view.locator('ol').first()).toHaveCSS('list-style-type','decimal');
  await source.click();
  await options.getByRole('button',{name:'Edit item 1',exact:true}).click();
@@ -208,6 +218,8 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  await options.getByRole('button',{name:'Edit item 2',exact:true}).click();
  await options.getByLabel('List item 2').fill('Edited second item');
  await update.click();
+ await expect(options.getByRole('status')).toHaveText('Saved');
+ await rendered.click();
  await expect(view.getByRole('checkbox',{name:'First item'})).toBeChecked();
  await expect(view.getByRole('checkbox',{name:'Edited second item'})).toBeVisible();
  await expect(view.getByText('Rating: 4.5 / 5',{exact:true})).toBeVisible();
@@ -224,6 +236,8 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  await expect(options.locator('.list-item-hero')).toHaveCSS('object-fit','cover');
  await expect(options.locator('.list-item-hero')).toHaveCSS('aspect-ratio','16 / 5');
  await update.click();
+ await expect(options.getByRole('status')).toHaveText('Saved');
+ await rendered.click();
  await expect(view.getByRole('tabpanel',{name:'List',exact:true}).locator('.list-item-hero')).toHaveCSS('object-position','30% 80%');
  await source.click();
  await options.getByRole('button',{name:'Edit item 1',exact:true}).click();

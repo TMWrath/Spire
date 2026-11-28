@@ -11,7 +11,7 @@ export const markers={bullets:'bullets',numbered:'numbers',lettered:'letters',da
 export const heroTag=/ <!-- spire:list-hero (Attachments\/[\w./-]+)(?: (\d{1,3}) (\d{1,3}))? -->$/;
 export const ratingTag=/ <!-- spire:list-rating (none|[1-5](?:\.5)?|0\.5) -->$/;
 export const metadata=/((?: <!-- spire:list-(?:hero|rating|labels) [^<>]+ -->)+)$/;
-export function PresentedListEditor({note,inline,onCancel,onSave,onStylePreview,onDone,uploadImage}:{note:Note;uploadImage:(file:File)=>Promise<string>;inline?:boolean;onCancel?:()=>void;onDone?:()=>void;onStylePreview?:(style:ListBuilderStyle|null)=>void;onSave:(content:string)=>Promise<void>}){
+export function PresentedListEditor({note,inline,saveStatus,onCancel,onSave,onStylePreview,onDone,uploadImage}:{note:Note;uploadImage:(file:File)=>Promise<string>;inline?:boolean;saveStatus?:string;onCancel?:()=>void;onDone?:()=>void;onStylePreview?:(style:ListBuilderStyle|null)=>void;onSave:(content:string)=>Promise<void>}){
  const [source,setSource]=useState(note.content),[generation,reset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const {stored,list}=useMemo(()=>({stored:settingsLine.exec(source),list:documentLists(source)[0]}),[source]);
  const [heroes,setHeroes]=useState(stored?.[2]==='1'),[ratings,setRatings]=useState(stored?.[3]==='1');
@@ -22,7 +22,7 @@ export function PresentedListEditor({note,inline,onCancel,onSave,onStylePreview,
  },[list,source,style]);
  const [labels,setLabels]=useState(()=>decodeListTags(listTagLine.exec(note.content)?.[1]));
  const cancel=()=>{if(busy)return;onStylePreview?.(null);if(onCancel)onCancel();else{setSource(note.content);setLabels(decodeListTags(listTagLine.exec(note.content)?.[1]));const current=settingsLine.exec(note.content);setHeroes(current?.[2]==='1');setRatings(current?.[3]==='1');setError('');reset(n=>n+1);onDone?.();}};
- return <ListDialog key={generation} inline={inline} busy={busy} error={error} initialItems={[]} initial={initial} onStylePreview={onStylePreview} onCancel={cancel} renderItemOptions={(item,index,update)=><ItemOptions key={item.id} text={item.text.trim()||`Item ${index+1}`} metadata={item.metadata??''} update={update} heroes={heroes} ratings={ratings} busy={busy} upload={async file=>{setBusy(true);setError('');try{return await uploadImage(file);}catch(e){setError(e instanceof Error?e.message:String(e));return null;}finally{setBusy(false);}}}/>} extra={<><ListTagEditor label="List tags" values={labels} disabled={busy} readOnly={false} onChange={setLabels}/><fieldset className="page-layout-settings list-context-options" aria-label="Item display"><label><span>Item hero images</span><input type="checkbox" role="switch" checked={heroes} onChange={e=>setHeroes(e.target.checked)}/></label><label><span>Item ratings</span><input type="checkbox" role="switch" checked={ratings} onChange={e=>setRatings(e.target.checked)}/></label></fieldset></>} onDraft={async(title,kind,items)=>{
+ return <ListDialog key={generation} inline={inline} saveStatus={saveStatus} busy={busy||saveStatus==='Saving…'} error={error} initialItems={[]} initial={initial} onStylePreview={onStylePreview} onCancel={cancel} renderItemOptions={(item,index,update)=><ItemOptions key={item.id} text={item.text.trim()||`Item ${index+1}`} metadata={item.metadata??''} update={update} heroes={heroes} ratings={ratings} busy={busy} upload={async file=>{setBusy(true);setError('');try{return await uploadImage(file);}catch(e){setError(e instanceof Error?e.message:String(e));return null;}finally{setBusy(false);}}}/>} extra={<><ListTagEditor label="List tags" values={labels} disabled={busy} readOnly={false} onChange={setLabels}/><fieldset className="page-layout-settings list-context-options" aria-label="Item display"><label><span>Item hero images</span><input type="checkbox" role="switch" checked={heroes} onChange={e=>setHeroes(e.target.checked)}/></label><label><span>Item ratings</span><input type="checkbox" role="switch" checked={ratings} onChange={e=>setRatings(e.target.checked)}/></label></fieldset></>} onDraft={async(title,kind,items)=>{
   if(busy)return;
   if(source!==note.content){setError('The list changed while editing. Cancel and reopen to load the latest items.');return;}
   setBusy(true);setError('');
@@ -34,7 +34,7 @@ export function PresentedListEditor({note,inline,onCancel,onSave,onStylePreview,
    const settings=`<!-- spire:list-options ${kind==='checkboxes'?'checklist':'plain'} ${Number(heroes)} ${Number(ratings)} ${kind==='checkboxes'?stored?.[4]??'bullets':markers[kind]} -->`;
    const next=settingsLine.test(body)?body.replace(settingsLine,settings):body.trimEnd()+'\n\n'+settings+'\n';
    const updated=JSON.stringify(labels)===JSON.stringify(decodeListTags(listTagLine.exec(source)?.[1]))?next:setListLabels(next,labels);
-   await onSave(updated);onStylePreview?.(null);setSource(updated);if(onCancel)onCancel();else{reset(n=>n+1);onDone?.();}
+   await onSave(updated);onStylePreview?.(null);setSource(updated);if(onCancel)onCancel();else reset(n=>n+1);
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  }}/>;
 }
