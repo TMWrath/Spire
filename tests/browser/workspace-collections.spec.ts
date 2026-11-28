@@ -191,6 +191,18 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  const label=collapsed.getByRole('button',{name:'Open First item'});
  await label.dblclick();await options.getByRole('textbox',{name:'New name'}).fill('Renamed item');await options.getByRole('textbox',{name:'New name'}).press('Enter');
  await options.getByRole('button',{name:'Open Renamed item'}).press('F2');await options.getByRole('textbox',{name:'New name'}).fill('First item');await options.getByRole('textbox',{name:'New name'}).press('Enter');
+ // A cancelled drag must leave both the draft and the editor intact.
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const rows=options.locator('[data-block-row]');
+ const firstGrip=rows.first().getByRole('button',{name:/Move item/});
+ await firstGrip.scrollIntoViewIfNeeded();
+ const begin=async()=>{const a=(await firstGrip.boundingBox())!,b=(await rows.nth(1).boundingBox())!;await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(a.x+a.width/2,b.y+b.height-4,{steps:5});};
+ await begin();await page.keyboard.press('Escape');await page.mouse.up();
+ await expect(rows.first()).toHaveAttribute('aria-label','First item');
+ await begin();await page.mouse.up();await expect(rows.first()).toHaveAttribute('aria-label','Second item');
+ await update.click();await expect(options.getByRole('status')).toHaveText('Saved');
+ await expect.poll(async()=>{const notes=(await(await page.request.get('/api/snapshot')).json()).notes;return notes.find((n:any)=>n.path.endsWith('/Packing.md'))?.content;}).toMatch(/Second item[\s\S]*First item/);
+ await rows.nth(1).getByRole('button',{name:/Move item/}).press('ArrowUp');await expect(rows.first()).toHaveAttribute('aria-label','First item');await update.click();await expect(options.getByRole('status')).toHaveText('Saved');
  const typography=()=>view.getByRole('tabpanel',{name:'List',exact:true}).getByText('First item',{exact:true}).evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color,s.opacity]});
  await rendered.click();
  const checklistTypography=await typography();
