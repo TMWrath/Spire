@@ -15,6 +15,8 @@
 .wiki-grid>*{min-width:0}
 .wiki-section,.wiki-grid details{margin-bottom:.7rem;scroll-margin-block:1rem}
 .wiki-section .preview{padding:0;overflow-wrap:anywhere}
+/* Keep inline Wiki images comfortably sized without cropping their originals. */
+.wiki-section .preview img{max-width:min(100%,20rem);max-height:18rem;width:auto;height:auto;object-fit:contain}
 .wiki-section .preview :is(h1,h2){border-bottom:1px solid var(--line-subtle);padding-bottom:.35rem}
 .wiki-grid details,.wiki-grid .wiki-gallery,.wiki-widgets fieldset{min-width:0;border:1px solid var(--line-subtle);border-radius:var(--control-radius);background:var(--surface-panel);padding:.65rem;margin:0 0 .65rem}
 .wiki-grid summary{cursor:pointer;font-weight:600}
