@@ -9,6 +9,8 @@
 .main .note-toolbar { flex: 0 0 auto; min-width: 0; }
 .note-toolbar-actions { display:flex; gap:inherit; align-items:center; min-width:0; overflow-x:auto; }
 .note-toolbar-actions > button, .editor-tabs > button { flex:none; white-space:nowrap; }
+.editor-tabs.file-editor-controls { flex-wrap:wrap; }
+.file-editor-controls > .presented-list-tabs { margin-inline-start:0; flex-wrap:wrap; max-width:100%; }
 .editor-tabs { min-width:0; flex-wrap:nowrap; }
 .generate-file-content { flex:none; min-width:0; }
 @media(max-width:979px) {

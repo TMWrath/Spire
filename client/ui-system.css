@@ -69,8 +69,8 @@ button:not(.note-link):not(.folder-drag-handle):not(.mock-file-row button){trans
  scrollbar-width:none;
 }
 .editor-tabs::-webkit-scrollbar{display:none}
-.editor-tabs button{flex:0 0 auto;min-height:36px;padding:7px 11px;border-radius:var(--control-radius)}
-.editor-tabs button[aria-pressed="true"]{background:var(--surface-hover)}
+.editor-tabs > button{flex:0 0 auto;min-height:36px;padding:7px 11px;border-radius:var(--control-radius)}
+.editor-tabs > button[aria-pressed="true"]{background:var(--surface-hover)}
 .markdown-toolbar{gap:var(--control-gap);padding:8px var(--page-gutter) 10px;border-color:var(--line-subtle)}
 .toolbar-section{gap:4px}
 .toolbar-section+.toolbar-section{padding-left:var(--control-gap);border-color:var(--line-subtle)}
@@ -94,7 +94,7 @@ button:not(.note-link):not(.folder-drag-handle):not(.mock-file-row button){trans
  .note-toolbar button{min-width:40px}
  .file-autosave{min-height:40px;padding-inline:4px}
  .editor-tabs{min-height:46px;padding:6px 8px 0;gap:4px}
- .editor-tabs button{min-height:38px;padding:7px 10px}
+ .editor-tabs > button{min-height:38px;padding:7px 10px}
  .markdown-toolbar{gap:4px;padding:7px 8px 9px}
  .toolbar-section+.toolbar-section{padding-left:6px}
  .template-backdrop{padding:10px}
