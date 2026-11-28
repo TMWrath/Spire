@@ -203,6 +203,18 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  await update.click();await expect(options.getByRole('status')).toHaveText('Saved');
  await expect.poll(async()=>{const notes=(await(await page.request.get('/api/snapshot')).json()).notes;return notes.find((n:any)=>n.path.endsWith('/Packing.md'))?.content;}).toMatch(/Second item[\s\S]*First item/);
  await rows.nth(1).getByRole('button',{name:/Move item/}).press('ArrowUp');await expect(rows.first()).toHaveAttribute('aria-label','First item');await update.click();await expect(options.getByRole('status')).toHaveText('Saved');
+ // Touching the card outside its grip must still pan the editor, not reorder it.
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ await page.setViewportSize({width:673,height:480});await rows.first().scrollIntoViewIfNeeded();
+ const scrollHost=await rows.first().evaluateHandle(el=>{let p=el.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;return p??document.scrollingElement!;});
+ const before=await scrollHost.evaluate(el=>el.scrollTop),down=await scrollHost.evaluate(el=>el.scrollTop>60);
+ const rect=(await rows.first().boundingBox())!,tx=rect.x+rect.width/2,ty=rect.y+rect.height/2;
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tx,y:ty}]});
+ for(let i=1;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:tx,y:ty+(down?1:-1)*i*10}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await expect.poll(()=>scrollHost.evaluate(el=>el.scrollTop)).not.toBe(before);await expect(rows.first()).toHaveAttribute('aria-label','First item');
+ await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await page.setViewportSize({width:1280,height:900});
  const typography=()=>view.getByRole('tabpanel',{name:'List',exact:true}).getByText('First item',{exact:true}).evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color,s.opacity]});
  await rendered.click();
  const checklistTypography=await typography();
