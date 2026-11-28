@@ -17,8 +17,20 @@ test('file cover uploads, saves its focal position, and can be removed',async({p
  await page.getByRole('tab',{name:'Details',exact:true}).click();
  const settings=page.getByRole('region',{name:'Cover settings'});
  const cover=page.getByRole('region',{name:'File cover',exact:true});
+ const checkLayout=async(covered:boolean)=>{
+  for(const width of [390,673,1440]){
+   await page.setViewportSize({width,height:844});
+   const crumb=page.locator('main > .wiki-crumb');
+   await expect(crumb).toBeVisible();
+   expect(await crumb.evaluate(el=>el.getBoundingClientRect().height-el.querySelector('button')!.getBoundingClientRect().height)).toBeLessThan(10);
+   expect(await crumb.evaluate(el=>el.nextElementSibling!.getBoundingClientRect().top-el.getBoundingClientRect().bottom)).toBeLessThan(24);
+   expect(await crumb.evaluate(el=>el.previousElementSibling?.matches('.file-cover')??false)).toBe(covered);
+  }
+ };
+ await checkLayout(false);
  await settings.getByLabel('Add cover',{exact:true}).setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0uoAAAAASUVORK5CYII=','base64')});
  await expect.poll(()=>cover.locator('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1);
+ await checkLayout(true);
  await settings.getByRole('button',{name:'Reposition',exact:true}).click();
  await settings.getByRole('slider',{name:'Cover position'}).focus();
  await page.keyboard.press('End');
