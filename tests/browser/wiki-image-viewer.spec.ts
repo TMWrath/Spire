@@ -9,7 +9,7 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   expect(setup.ok()).toBeTruthy();
   const image=(alt:string)=>`![${alt}](../Attachments/art.png)`;
   const credit='Photograph: https://example.org/credit';
-  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}`;
+  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n### Child\nNested content\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}`;
   const saved=await request.post('/api/mutate',{headers:{origin,'X-CSRF-Token':(await setup.json()).csrf},data:{id:randomUUID(),op:randomUUID(),base:0,path:'Wiki/Image study.md',content,deleted:false}});
   expect(saved.ok()).toBeTruthy();
   await page.route('**/api/attachment?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="green"/></svg>'}));
@@ -35,8 +35,9 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   for(const name of ['Inline','Gallery','Split'])await expect(page.getByRole('button',{name:`Expand ${name}`,exact:true})).toHaveAttribute('aria-expanded','false');
   const block=page.locator('.wiki-editor-block').filter({has:page.getByRole('button',{name:'Expand Gallery',exact:true})});
   await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
+  const child=page.getByRole('region',{name:'Child',exact:true});await expect(child).toBeHidden();expect((await block.boundingBox())!.height).toBeLessThan(85);
   await block.getByRole('button',{name:'Expand Gallery'}).click();
   const close=page.getByRole('button',{name:'Collapse Gallery',exact:true});await expect(close).toHaveAttribute('aria-expanded','true');
-  await expect(close.locator('xpath=following-sibling::div[1]')).toBeVisible();await close.click();await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
+  await expect(child).toBeVisible();await close.click();await expect(child).toBeHidden();await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
  });
 });

@@ -63,3 +63,8 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 
 .wiki-gallery-thumb{display:block;width:6rem;height:5rem;object-fit:contain;margin-block:.35rem}
 .wiki-editor-block{min-width:0}.wiki-reorder-controls{display:flex;gap:.25rem;align-items:center}.wiki-reorder-controls button:first-child{cursor:grab;touch-action:none;min-width:44px;min-height:44px}.wiki-reorder-controls button:not(:first-child){min-width:40px;min-height:40px}
+
+.wiki-editor-block[hidden],.wiki-editor-block>div[hidden]{display:none!important}
+.wiki-row-header.list-source-card-header{grid-template-columns:40px minmax(0,1fr) auto auto}
+.wiki-row-header [draggable]{touch-action:none;cursor:grab}.wiki-row-header .wiki-section-label{font-weight:600;text-align:start;max-width:100%;overflow-wrap:anywhere}
+.wiki-editor-block.wiki-subsection{margin-inline-start:1rem}.wiki-editor-block>div:not(.wiki-row-header):not([hidden]){padding:.6rem}
