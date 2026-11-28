@@ -1,3 +1,4 @@
+import {useBlockDrag} from './useBlockDrag';
 import {EditableItemLabel} from './TreeItemParts';
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {GripVertical,List as ListIcon,Plus,Trash2,X} from 'lucide-react';
@@ -33,17 +34,16 @@ export function ListDialog({initialItems,initial,onCancel,onInsert,inline,onDraf
  const [expanded,setExpanded]=useState<Set<number>>(()=>new Set());
  const[title,setTitle]=useState(initial?.title??''),[style,setStyle]=useState<ListBuilderStyle>(initial?.style??'bullets');
  const[items,setItems]=useState<DraftItem[]>(()=>initial?.items.length?initial.items.map(item=>({id:nextId.current++,...item})):initialItems.length?initialItems.map(text=>({id:nextId.current++,text,depth:0})):[{id:nextId.current++,text:'Item 1',depth:0}]);
- const[dragging,setDragging]=useState<number|null>(null),draggingRef=useRef<number|null>(null);
  const dialog=useRef<HTMLElement>(null);useEffect(()=>{dialog.current?.focus();},[]);
- const setDrag=(index:number|null)=>{draggingRef.current=index;setDragging(index);};
  const update=(id:number,text:string)=>setItems(current=>current.map(item=>item.id===id?{...item,text}:item));
  const moveGroup=(from:number,to:number)=>{
   const current=items;if(from<0||from>=current.length||to<0||to>current.length)return;
   const end=subtreeEnd(current,from);if(to>=from&&to<=end)return;
   const block=current.slice(from,end),rest=[...current.slice(0,from),...current.slice(end)];
-  const insertion=Math.max(0,Math.min(rest.length,to>end?to-block.length:to));rest.splice(insertion,0,...block);setItems(rest);setDrag(insertion);
+  const insertion=Math.max(0,Math.min(rest.length,to>end?to-block.length:to));rest.splice(insertion,0,...block);setItems(rest);
  };
- const dragOverPoint=(event:React.PointerEvent<HTMLButtonElement>)=>{const from=draggingRef.current;if(from===null)return;const target=document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-list-index]');if(!target)return;const to=Number(target.dataset.listIndex);if(Number.isInteger(to)&&to!==from)moveGroup(from,to);};
+ const peers=(i:number)=>{const depth=items[i].depth;let a=i,b=i+1;while(a>0&&items[a-1].depth>=depth)a--;while(b<items.length&&items[b].depth>=depth)b++;return items.map((_,j)=>j).filter(j=>j>=a&&j<b&&items[j].depth===depth);};
+ const start=useBlockDrag(peers,i=>subtreeEnd(items,i),moveGroup);
  const addSubItem=(index:number)=>setItems(current=>{const end=subtreeEnd(current,index),next=[...current];next.splice(end,0,{id:nextId.current++,text:`Item ${current.length+1}`,depth:current[index].depth+1});return next;});
  const removeGroup=(index:number)=>setItems(current=>{const end=subtreeEnd(current,index);return current.length-(end-index)>0?[...current.slice(0,index),...current.slice(end)]:current;});
  const form=<section ref={dialog} tabIndex={-1} className={inline?"list-editor-inline":"list-dialog"} role={inline?undefined:"dialog"} aria-modal={inline?undefined:true} aria-label={inline?"List editor":undefined} aria-labelledby={inline?undefined:"insert-list-title"} onKeyDown={event=>{if(event.key==='Escape')onCancel();}}>
@@ -54,10 +54,10 @@ export function ListDialog({initialItems,initial,onCancel,onInsert,inline,onDraf
    <div className="list-items-heading"><span>Items</span><span>{items.length} {items.length===1?'item':'items'}</span></div>
    <div className="list-item-stack">{items.map((item,index)=>{
     const card=inline&&!!renderItemOptions,open=expanded.has(item.id),name=item.text.trim()||`Item ${index+1}`,controls=`${cardId}-${item.id}`;
-    const handle=<button type="button" className="list-drag-handle" aria-label={`Move item ${index+1} and its sub-items`} disabled={items.length<2} onPointerDown={event=>{if(items.length<2)return;event.currentTarget.setPointerCapture(event.pointerId);setDrag(index);}} onPointerMove={dragOverPoint} onPointerUp={event=>{if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);setDrag(null);}} onPointerCancel={()=>setDrag(null)} onKeyDown={event=>{if(event.key==='ArrowUp'){event.preventDefault();moveGroup(index,index-1);}else if(event.key==='ArrowDown'){event.preventDefault();moveGroup(index,subtreeEnd(items,index)+1);}}}><GripVertical aria-hidden="true"/></button>;
+    const handle=<button type="button" className="list-drag-handle" aria-label={`Move item ${index+1} and its sub-items`} disabled={items.length<2} style={{touchAction:'none'}} onPointerDown={e=>start(e,index)} onKeyDown={e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const group=peers(index),up=e.key==='ArrowUp',target=group[group.indexOf(index)+(up?-1:1)];if(target!==undefined)moveGroup(index,up?target:subtreeEnd(items,target));}}><GripVertical aria-hidden="true"/></button>;
     const actions=<><button type="button" className="list-add-subitem" aria-label={`Add sub-item beneath item ${index+1}`} title="Add sub-item" onClick={()=>addSubItem(index)}><Plus aria-hidden="true"/></button><button type="button" aria-label={`Delete item ${index+1} and its sub-items`} disabled={items.length===1} onClick={()=>removeGroup(index)}><Trash2/></button></>;
-    const row=<div className={dragging===index?'list-item-row dragging':'list-item-row'}>{handle}{!inline&&<span className="list-row-marker" aria-hidden="true">{marker(style,siblingIndex(items,index),item.depth)}</span>}<input aria-label={`List item ${index+1}`} value={item.text} onChange={event=>update(item.id,event.target.value)}/>{actions}</div>;
-    return <div key={item.id} data-list-index={index} className={card?`list-source-card${dragging===index?' dragging':''}`:undefined} style={{marginInlineStart:`${Math.min(item.depth*(card?12:24),card?36:72)}px`}} role={card?'group':undefined} aria-label={card?name:undefined}>
+    const row=<div className="list-item-row">{handle}{!inline&&<span className="list-row-marker" aria-hidden="true">{marker(style,siblingIndex(items,index),item.depth)}</span>}<input aria-label={`List item ${index+1}`} value={item.text} onChange={event=>update(item.id,event.target.value)}/>{actions}</div>;
+    return <div key={item.id} data-block-row data-list-index={index} className={card?'list-source-card':undefined} style={{marginInlineStart:`${Math.min(item.depth*(card?12:24),card?36:72)}px`}} role={card?'group':undefined} aria-label={card?name:undefined}>
      {card?<><div className="list-source-card-header">{handle}<span><EditableItemLabel name={name} onOpen={()=>setExpanded(current=>new Set(current).add(item.id))} onRename={value=>update(item.id,value)}/></span>{!open&&<button type="button" aria-label={`Delete item ${index+1}`} title="Delete item" disabled={items.length===subtreeEnd(items,index)-index} onClick={()=>removeGroup(index)}><Trash2 aria-hidden="true" size={16}/></button>}<button type="button" aria-expanded={open} aria-controls={controls} onClick={()=>setExpanded(current=>{const next=new Set(current);if(next.has(item.id))next.delete(item.id);else next.add(item.id);return next;})}>{open?'Close':'Edit'}<span className="list-card-visually-hidden"> item {index+1}</span></button></div>
      <div id={controls} className="list-source-card-body" hidden={!open}>
       {open&&<><label className="list-title-field">Item title<input aria-label={`List item ${index+1}`} value={item.text} onChange={event=>update(item.id,event.target.value)}/></label>
