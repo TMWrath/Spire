@@ -14,8 +14,7 @@ async function login(page:any){
 
 async function createProject(page:any,name:string){
  await page.getByRole('tab',{name:'Projects',exact:true}).click();
- await page.getByRole('button',{name:'Create',exact:true}).click();
- await page.getByRole('dialog',{name:'Create from file'}).getByRole('button',{name:/New project/}).click();
+ await page.getByRole('button',{name:'Add Project',exact:true}).click();
  const projects=page.getByRole('region',{name:'Projects',exact:true});
  await projects.getByLabel('Project name').fill(name);
  await projects.getByRole('button',{name:'Create',exact:true}).click();

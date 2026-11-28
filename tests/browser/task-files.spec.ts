@@ -7,7 +7,7 @@ for(const width of [390,1280])test(`Overview tasks and optional corresponding fi
  await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
  const folderStatus=await page.evaluate(async()=>{const me=await(await fetch('/api/me')).json();return (await fetch('/api/folders',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify({path:'Writing'})})).status;});expect(folderStatus).toBe(201);await page.reload();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
  if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();await page.getByRole('tab',{name:'Projects',exact:true}).click();
- await page.getByRole('button',{name:'Create',exact:true}).click();await page.getByRole('dialog',{name:'Create from file'}).getByRole('button',{name:/New project/}).click();
+ await page.getByRole('button',{name:'Add Project',exact:true}).click();
  const projects=page.getByRole('region',{name:'Projects',exact:true});await projects.getByLabel('Project name').fill('Task Files');await projects.getByRole('button',{name:'Create',exact:true}).click();
  const project=page.getByRole('region',{name:'Project Task Files',exact:true});await expect(project).toBeVisible();await project.getByRole('button',{name:'Overview',exact:true}).click();
  const overview=page.getByRole('region',{name:'Overview for Task Files'}),summary=overview.getByRole('region',{name:'Project tasks'});

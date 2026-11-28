@@ -17,11 +17,7 @@ test('Projects is a dedicated workspace and newly created projects stay out of F
  await page.getByRole('tab',{name:'Projects',exact:true}).click();
  const projects=page.getByRole('region',{name:'Projects',exact:true});
  await expect(projects).toBeVisible();
- await page.getByRole('button',{name:'Create',exact:true}).click();
- const projectCreate=page.getByRole('dialog',{name:'Create from file'});
- await expect(projectCreate.getByRole('button',{name:/New project/})).toBeVisible();
- await expect(projectCreate.getByRole('button',{name:/New file/})).toHaveCount(0);
- await projectCreate.getByRole('button',{name:/New project/}).click();
+ await page.getByRole('button',{name:'Add Project',exact:true}).click();
  await projects.getByLabel('Project name').fill('Atlas');
  await projects.getByLabel('Project color').fill('#247acf');
  await projects.getByRole('button',{name:'Create',exact:true}).click();
@@ -281,11 +277,7 @@ for(const width of [390,673])test(`Project action rails scroll independently at 
  await page.getByRole('tab',{name:'Projects',exact:true}).click();
  const projects=page.getByRole('region',{name:'Projects',exact:true});
  await expect(projects).toBeVisible();
- await page.getByRole('button',{name:'Create',exact:true}).click();
- const projectCreate=page.getByRole('dialog',{name:'Create from file'});
- await expect(projectCreate.getByRole('button',{name:/New project/})).toBeVisible();
- await expect(projectCreate.getByRole('button',{name:/New file/})).toHaveCount(0);
- await projectCreate.getByRole('button',{name:/New project/}).click();
+ await page.getByRole('button',{name:'Add Project',exact:true}).click();
  await projects.getByLabel('Project name').fill('Atlas');
  await projects.getByLabel('Project color').fill('#000000');
  await projects.getByRole('button',{name:'Create',exact:true}).click();
