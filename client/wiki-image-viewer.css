@@ -1,0 +1,9 @@
+.wiki-grid img[aria-haspopup="dialog"] { cursor: zoom-in; }
+.wiki-grid img[aria-haspopup="dialog"]:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.wiki-enlargement { padding: 0; border: 0; max-width: 94vw; max-height: 94dvh; border-radius: .75rem; background: #181a21; color: white; overscroll-behavior: contain; }
+.wiki-enlargement::backdrop { background: rgb(0 0 0 / 80%); }
+.wiki-enlargement-card { display: grid; justify-items: center; gap: .5rem; padding: .75rem; }
+.wiki-enlargement-card button { justify-self: end; min-width: 44px; min-height: 44px; font-size: 1.5rem; }
+.wiki-enlargement-card img { width: min(88vw, 90rem); height: min(65dvh, 60rem); object-fit: contain; }
+.wiki-enlargement-credit { max-width: 85vw; overflow-wrap: anywhere; white-space: pre-wrap; }
+.wiki-enlargement-credit a { color: #a9d9ff; }

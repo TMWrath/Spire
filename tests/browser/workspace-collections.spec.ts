@@ -452,6 +452,10 @@ test('Project Add Group opens creation in that project',async({page})=>{
    await gallery.getByLabel('Upload photos').setInputFiles(['first.png','rejected.txt','second.png'].map(name=>({name,mimeType:name.endsWith('.txt')?'text/plain':'image/png',buffer:name.endsWith('.txt')?Buffer.from('not an image'):buffer})));
    await expect(gallery.getByRole('alert')).toContainText('rejected.txt');
    await expect(gallery.getByRole('button',{name:'Remove photo 2'})).toBeEnabled();
+ await gallery.getByLabel('Photo 1 caption or source').fill('From https://example.org/gallery');
+ for(const order of ['text-image','image-text']){
+  const pair=await addSection(order,order);await pair.getByLabel('Section text').fill('First line\nSecond line');await pair.getByLabel('Upload image').setInputFiles({name:order+'.png',mimeType:'image/png',buffer});await pair.getByLabel('Caption or source URL').fill('https://example.org/'+order);
+ }
  await addSection('list','Supplies');
  const checklist=view.getByRole('region',{name:'Supplies list',exact:true});
  await checklist.getByRole('textbox',{name:'New list item'}).fill('Pack supplies');
@@ -487,6 +491,7 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await expect(age).toHaveText('25');
  await page.clock.fastForward(60000);
  await expect(age).toHaveText('26');
+ await page.clock.resume();
  await view.getByRole('tab',{name:'Source',exact:true}).click();
  const remove=facts.getByRole('button',{name:'Remove section: Facts',exact:true});
  page.once('dialog',dialog=>dialog.dismiss());
@@ -504,7 +509,8 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await expect(view.locator('strong').filter({hasText:'Formatted text'})).toBeVisible();
  await expect(view.getByRole('cell',{name:'A | B'})).toBeVisible();
  await expect(view.getByRole('cell',{name:'Extra'})).toBeVisible();
- await expect.poll(()=>view.getByRole('img',{name:'Tiny photo'}).evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1);
+ await view.getByRole('button',{name:'Enlarge image: Tiny photo',exact:true}).scrollIntoViewIfNeeded();
+ await expect.poll(()=>view.getByRole('button',{name:'Enlarge image: Tiny photo',exact:true}).locator('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1);
  await expect(view.getByText('Separate widget')).toBeHidden();
  for(const name of ['Page Index','Properties','Related'])await expect(view.getByRole('heading',{name,exact:true})).toHaveCount(0);
  const index=page.locator('.wiki-context-index');
@@ -533,12 +539,21 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await view.getByRole('button',{name:'Save page'}).click();await expect(view.getByRole('button',{name:'Saved',exact:true})).toBeDisabled();
  await view.getByRole('tab',{name:'Wiki',exact:true}).click();
  const strip=view.locator('.wiki-gallery');await expect(strip.locator('img')).toHaveCount(18);
- for(const width of [390,673,1440]){await page.setViewportSize({width,height:900});expect(await strip.evaluate(e=>e.scrollWidth>e.clientWidth&&e.getBoundingClientRect().width<=innerWidth&&document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ for(const width of [390,673,1440]){await page.setViewportSize({width,height:900});await expect.configure({soft:true}).poll(()=>strip.evaluate(e=>({scroll:e.scrollWidth>e.clientWidth,contained:e.getBoundingClientRect().width<=innerWidth,page:document.documentElement.scrollWidth<=innerWidth})),{message:'Gallery at '+width}).toEqual({scroll:true,contained:true,page:true});}
 
  await tabs.getByRole('tab',{name:'General',exact:true}).click();
  await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
  await expect(personal.getByRole('button',{name:'Home',exact:true})).toHaveCount(0);
  await wikiPageReopen();
+ await expect(view.locator('.wiki-gallery figure').first().getByRole('link')).toHaveAttribute('href','https://example.org/gallery');
+ for(const width of [390,673,1440]){
+  await page.setViewportSize({width,height:900});
+  for(const order of ['text-image','image-text']){
+   const pair=view.locator('.wiki-column-pair').filter({has:view.page().getByRole('link',{name:'https://example.org/'+order,exact:true})});
+   await expect(pair.locator('.wiki-column-text')).toHaveText('First line\nSecond line');
+   expect(await pair.evaluate((el,order)=>{const [a,b]=Array.from(el.children).map(c=>c.getBoundingClientRect());return a.width>0&&b.width>0&&a.right<=b.left&&Math.abs(a.top-b.top)<1&&b.right<=innerWidth&&el.firstElementChild?.matches(order==='text-image'?'.wiki-column-text':'figure')},order)).toBe(true);
+  }
+ }
  async function wikiPageReopen(){
   await page.reload();
   await tabs.getByRole('tab',{name:'General',exact:true}).click();

@@ -7,16 +7,20 @@ import {ListView} from './ListView';
 import {TableEditor} from './TableEditor';
 import {findManagedTableAt,managedTableMarkdown} from '../shared/managed-table';
 
-export const wikiTypes={text:'Text',list:'List',infobox:'Infobox',attributes:'Attribute List',image:'Image',gallery:'Gallery',table:'Table',markdown:'Direct Markdown'} as const;
+export const wikiTypes={text:'Text',list:'List',infobox:'Infobox',attributes:'Attribute List',image:'Image','text-image':'Text left · Image right','image-text':'Image left · Text right',gallery:'Gallery',table:'Table',markdown:'Direct Markdown'} as const;
 export type WikiType=keyof typeof wikiTypes;
 export function wikiWidget(body:string){
- const marker=/^<!-- spire-wiki:(rich-text|text|list|infobox|attributes|image|gallery|table|markdown) -->\r?\n(?:\r?\n)?/.exec(body);
+ const marker=/^<!-- spire-wiki:(rich-text|text|list|infobox|attributes|image-text|text-image|image|gallery|table|markdown) -->\r?\n(?:\r?\n)?/.exec(body);
  const rich=marker?.[1]==='rich-text';
  return {type:(rich?'text':marker?.[1]??'markdown') as WikiType,value:marker?body.slice(marker[0].length).replace(rich||['list','attributes'].includes(marker[1])?/\n*<!-- \/spire-wiki:(?:rich-text|list|attributes) -->\s*$/:/$^/,''):body,typed:!!marker,rich};
 }
 export const packWidget=(type:WikiType,value:string)=>`<!-- spire-wiki:${type} -->\n\n${value}${['list','attributes'].includes(type)?`\n\n<!-- /spire-wiki:${type} -->\n\n`:''}`;
 const escapeText=(value:string)=>value.replace(/[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/g,c=>`&#${c.charCodeAt(0)};`);
 const unescapeText=(value:string)=>value.replace(/&#(\d+);/g,(match,n)=>Number(n)<128?String.fromCharCode(Number(n)):match);
+const splitMark='<!-- spire-image-column -->';
+export function splitColumns(value:string){const i=value.indexOf(splitMark);return i<0?['',value]:[unescapeText(value.slice(0,i).replace(/\n\n$/,'')),value.slice(i+splitMark.length).trim()];}
+export function ImageCredit({text}:{text:string}){return <figcaption>{text.split(/(https?:\/\/[^\s<>]+)/ig).map((s,i)=>/^https?:\/\//i.test(s)?<a key={i} href={s}>{s}</a>:s)}</figcaption>;}
+export function imageParts(value:string){const [image,...rest]=value.replace(/(?:\r?\n)+$/, '').split(/\r?\n/);return {image,caption:unescapeText(rest.join('\n').replace(/^\r?\n/,''))};}
 const tableBody=(rows:string[][])=>[rows[0],rows[0].map(()=> '---'),...rows.slice(1)].map((row,i)=>`| ${row.map(i===1?cell=>cell:escapeText).join(' | ')} |`).join('\n')+'\n\n';
 const infoBody=(rows:string[][])=>tableBody([['Label','Value'],...rows]);
 const infoRows=(value:string)=>value.trim().split('\n').slice(2).filter(line=>line.startsWith('|')).map(line=>line.split('|').slice(1,3).map(cell=>unescapeText(cell.trim())));
@@ -65,11 +69,11 @@ export function WikiSectionEditor({body,name,onChange,attachments,upload,onBusy,
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[tableOpen,setTableOpen]=useState(true),[progress,setProgress]=useState('');
  const update=(next:string)=>onChange(typed?packWidget(type,next):next);
  if(type==='gallery'){
-  const photos=value.trim().split(/\r?\n\s*\n/).filter(Boolean);
+  const photos=value.trimEnd().split(/\r?\n\s*\n/).filter(Boolean);
   const relative=(a:string)=>'../'.repeat(depth)+encodePath(a);
   const photo=(path:string,label:string)=>`![${escapeText(label)}](<${relative(path)}>)`;
   const save=(next:string[])=>update(next.length?next.join('\n\n')+'\n\n':'');
-  return <div className="wiki-gallery-editor"><ol>{photos.map((entry,i)=><li key={i}>{unescapeText(/^!\[([^\]]*)\]/.exec(entry)?.[1]||'Photo')} <button type="button" disabled={busy} onClick={()=>save(photos.filter((_,j)=>i!==j))}>Remove photo {i+1}</button></li>)}</ol><label>Add existing photo <select value="" disabled={busy} onChange={e=>{const path=e.target.value;if(path)save([...photos,photo(path,path.split('/').pop()??path)]);}}><option value="">Choose a photo</option>{attachments.map(path=><option key={path} value={path}>{path}</option>)}</select></label><label>Upload photos <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={async e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value='';if(!files.length)return;setError('');setBusy(true);onBusy(true);const next=[...photos],failed:string[]=[];try{for(const [i,file] of files.entries()){setProgress(`Uploading ${i+1} of ${files.length}: ${file.name}`);try{next.push(photo(await upload(file),file.name.replace(/[\r\n]/g,' ')));save([...next]);}catch{failed.push(file.name);}}setProgress(`${next.length-photos.length} of ${files.length} uploaded`);if(failed.length)setError(`Could not upload: ${failed.join(', ')}`);}finally{setBusy(false);onBusy(false);}}}/></label><output aria-live="polite">{progress}</output>{error&&<p role="alert">{error}</p>}</div>;
+  return <div className="wiki-gallery-editor"><ol>{photos.map((entry,i)=><li key={i}>{unescapeText(/^!\[([^\]]*)\]/.exec(entry)?.[1]||'Photo')} <label>Photo {i+1} caption or source<input disabled={busy} value={imageParts(entry).caption} onChange={e=>save(photos.map((p,j)=>i===j?imageParts(p).image+(e.target.value?'\n'+escapeText(e.target.value).replaceAll(' ','&#32;'):''):p))}/></label><button type="button" disabled={busy} onClick={()=>save(photos.filter((_,j)=>i!==j))}>Remove photo {i+1}</button></li>)}</ol><label>Add existing photo <select value="" disabled={busy} onChange={e=>{const path=e.target.value;if(path)save([...photos,photo(path,path.split('/').pop()??path)]);}}><option value="">Choose a photo</option>{attachments.map(path=><option key={path} value={path}>{path}</option>)}</select></label><label>Upload photos <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={async e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value='';if(!files.length)return;setError('');setBusy(true);onBusy(true);const next=[...photos],failed:string[]=[];try{for(const [i,file] of files.entries()){setProgress(`Uploading ${i+1} of ${files.length}: ${file.name}`);try{next.push(photo(await upload(file),file.name.replace(/[\r\n]/g,' ')));save([...next]);}catch{failed.push(file.name);}}setProgress(`${next.length-photos.length} of ${files.length} uploaded`);if(failed.length)setError(`Could not upload: ${failed.join(', ')}`);}finally{setBusy(false);onBusy(false);}}}/></label><output aria-live="polite">{progress}</output>{error&&<p role="alert">{error}</p>}</div>;
  }
  if(type==='text')return <WikiTextEditor note={{...note,content:value}} notes={notes} name={name} attachments={attachments} onChange={next=>onChange(`<!-- spire-wiki:rich-text -->\n\n${next}\n\n<!-- /spire-wiki:rich-text -->\n\n`)}/>;
  if(type==='markdown')return <label className="wiki-widget-body">{name} Markdown<textarea className="wiki-markdown-input" value={value} onChange={e=>update(e.target.value)}/></label>;
@@ -91,12 +95,15 @@ export function WikiSectionEditor({body,name,onChange,attachments,upload,onBusy,
   if(!tableOpen)return <button type="button" onClick={()=>setTableOpen(true)}>Edit table</button>;
   return <TableEditor inline initial={rows.length?rows:[['Column 1','Column 2'],['','']]} initialAlignments={managed?.alignments} editing={!!managed} onClose={()=>setTableOpen(false)} onSave={(cells,alignments)=>{update(managedTableMarkdown(managed?.id??crypto.randomUUID(),cells,alignments)+'\n\n');setTableOpen(false);}}/>;
  }
- const parsed=/^!\[([^\]]*)\]\(<([^>]+)>\)(?:\n\n([^\n]*))?/.exec(value);
+ const split=type==='image-text'||type==='text-image';
+ const [columnText,media]=split?splitColumns(value):['',value];
+ const saveColumns=(body:string,media:string)=>update(escapeText(body).replaceAll('\n','&#10;')+'\n\n'+splitMark+'\n\n'+media);
+ const parsed=/^!\[([^\]]*)\]\(<([^>]+)>\)(?:\n\n([^\n]*))?/.exec(media);
  const path=parsed?.[2]??'',caption=unescapeText(parsed?.[3]??'');
- const writeImage=(image:string,text:string)=>update((image?`![${escapeText(text)}](<${image}>)\n\n`:'')+(text?escapeText(text)+'\n\n':''));
+ const writeImage=(image:string,text:string)=>(split?(s:string)=>saveColumns(columnText,s):update)((image?`![${escapeText(text)}](<${image}>)\n\n`:'')+(text?escapeText(text)+'\n\n':''));
  const relative=(a:string)=>'../'.repeat(depth)+encodePath(a);
  const selected=attachments.find(a=>relative(a)===path);
- return <><label>Existing image <select disabled={busy} value={selected??(path?'current':'')} onChange={e=>writeImage(e.target.value?relative(e.target.value):'',caption)}><option value="">Choose an image</option>{path&&!selected&&<option value="current" disabled>Current image</option>}{attachments.map(a=><option key={a} value={a}>{a}</option>)}</select></label><label>Upload image <input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;setError('');setBusy(true);onBusy(true);try{writeImage(relative(await upload(file)),caption);}catch(e){setError(e instanceof Error?e.message:'Could not upload image.');}finally{setBusy(false);onBusy(false);}}}/></label>{path&&<label>Caption <input disabled={busy} value={caption} onChange={e=>writeImage(path,e.target.value)}/></label>}{error&&<p role="alert">{error}</p>}</>;
+ return <>{split&&<label>Section text<textarea disabled={busy} value={columnText} onChange={e=>saveColumns(e.target.value,media)}/></label>}<label>Existing image <select disabled={busy} value={selected??(path?'current':'')} onChange={e=>writeImage(e.target.value?relative(e.target.value):'',caption)}><option value="">Choose an image</option>{path&&!selected&&<option value="current" disabled>Current image</option>}{attachments.map(a=><option key={a} value={a}>{a}</option>)}</select></label><label>Upload image <input disabled={busy} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;setError('');setBusy(true);onBusy(true);try{writeImage(relative(await upload(file)),caption);}catch(e){setError(e instanceof Error?e.message:'Could not upload image.');}finally{setBusy(false);onBusy(false);}}}/></label>{path&&<label>Caption or source URL <input disabled={busy} value={caption} onChange={e=>writeImage(path,e.target.value)}/></label>}{error&&<p role="alert">{error}</p>}</>;
 }
 function WikiTextEditor({note,notes,name,attachments,onChange}:{note:Note;notes:Note[];name:string;attachments:string[];onChange:(value:string)=>void}){
  const rich=React.useRef<Editor|null>(null),field=React.useRef<HTMLInputElement>(null);

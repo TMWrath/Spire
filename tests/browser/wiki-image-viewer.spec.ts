@@ -1,0 +1,36 @@
+import {randomUUID} from 'node:crypto';
+import {test,expect} from './fixtures';
+
+for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
+ test.use({viewport:phone?{width:390,height:844}:{width:1440,height:900},hasTouch:phone,isMobile:phone});
+ test('Wiki reader enlarges inline, gallery and split images',async({page,baseURL})=>{
+  const request=page.request,origin=baseURL!;
+  const setup=await request.post('/api/setup',{headers:{origin},data:{reliquary:'Image test',username:'reader',password:'disposable-test-password'}});
+  expect(setup.ok()).toBeTruthy();
+  const image=(alt:string)=>`![${alt}](../Attachments/art.png)`;
+  const credit='Photograph: https://example.org/credit';
+  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}`;
+  const saved=await request.post('/api/mutate',{headers:{origin,'X-CSRF-Token':(await setup.json()).csrf},data:{id:randomUUID(),op:randomUUID(),base:0,path:'Wiki/Image study.md',content,deleted:false}});
+  expect(saved.ok()).toBeTruthy();
+  await page.route('**/api/attachment?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="green"/></svg>'}));
+  await page.goto('/');
+  const toggle=page.getByRole('button',{name:'Toggle folders',exact:true});
+  await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();if(!await page.locator('.sidebar').isVisible())await toggle.click();
+  await page.getByRole('tab',{name:'General',exact:true}).click();
+  await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
+  await page.getByRole('button',{name:'Image study',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Wiki image viewer'});
+  for(const alt of ['Inline','Gallery','Split']){
+   const trigger=page.locator(`.wiki-grid img[alt="${alt}"]`);
+   await expect(trigger).toBeVisible();await trigger.scrollIntoViewIfNeeded();
+   const y=(await trigger.boundingBox())!.y;
+   if(alt==='Inline'){if(phone)await trigger.tap();else await trigger.click();}else await trigger.press(alt==='Gallery'?'Enter':'Space');
+   await expect(dialog).toBeVisible();await expect(dialog.getByRole('button',{name:'Close image viewer'})).toBeFocused();
+   const large=dialog.getByRole('img',{name:alt,exact:true});await expect(large).toHaveAttribute('src',await trigger.evaluate((img:HTMLImageElement)=>img.src));await expect(large).toHaveCSS('object-fit','contain');
+   if(alt!=='Inline'){await expect(dialog).toContainText(credit);await expect(dialog.getByRole('link')).toHaveAttribute('href','https://example.org/credit');}
+   if(alt==='Inline')await page.keyboard.press('Escape');else if(alt==='Gallery')await dialog.getByRole('button',{name:'Close image viewer'}).click();else await page.mouse.click(1,1);
+   await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();expect((await trigger.boundingBox())!.y).toBeCloseTo(y,0);
+  }
+  await page.getByRole('tab',{name:'Source',exact:true}).click();await expect(page.getByRole('button',{name:/Enlarge image/})).toHaveCount(0);await expect(page.getByRole('button',{name:'Add section'})).toBeVisible();
+ });
+});

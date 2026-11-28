@@ -1,5 +1,7 @@
 .wiki-attribute-editor fieldset{min-width:0;margin-block:.5rem}.wiki-attributes dd p{margin:0}.wiki-attributes dd ul{margin:0;padding-inline-start:1.25rem}.wiki-infobox{margin:0;padding:.5rem 0}.wiki-infobox>div,.wiki-infobox-editor>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.75rem;padding:.5rem 0}.wiki-infobox dt{font-weight:700;text-transform:uppercase}.wiki-infobox dd{margin:0}.wiki-infobox dt,.wiki-infobox dd{overflow-wrap:anywhere}.wiki-infobox-editor>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.wiki-infobox-editor input{width:100%;min-width:0}
 .wiki-page{container-type:inline-size;width:min(100%,72rem);min-width:0;margin-inline:auto;padding:var(--page-gutter);box-sizing:border-box;color:var(--text-primary);background:var(--surface-app)}
+/* Wiki galleries scroll inside their own strip, not the workspace viewport. */
+html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-page h1{font-size:clamp(1.5rem,4vw,2.6rem);font-weight:700;overflow-wrap:anywhere;margin:.2em 0}
 .wiki-page h1 svg,.wiki-page aside h2 svg{vertical-align:middle;margin-right:.4em}
 .wiki-crumb,.wiki-header,.wiki-actions,.wiki-tags{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
@@ -54,3 +56,5 @@
 .wiki-gallery-editor ol{max-height:min(18rem,40vh);overflow-y:auto;overflow-wrap:anywhere;padding-inline-start:2rem}
 .wiki-gallery-editor output,.wiki-gallery-editor [role=alert]{display:block;overflow-wrap:anywhere}
 .wiki-gallery-editor select{max-width:100%}
+.wiki-column-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}.wiki-column-text,.wiki-image-figure figcaption{white-space:pre-wrap;overflow-wrap:anywhere}.wiki-image-figure{min-width:0;margin:0}.wiki-image-figure figcaption{font-size:.9em;margin-top:.25em}.wiki-column-pair img{max-width:100%;height:auto}.wiki-gallery>div:last-child:nth-child(odd):has(figcaption) img{position:static;height:auto}.wiki-gallery>div:last-child:nth-child(odd):not(:has(figcaption)) figure{height:100%}
+
