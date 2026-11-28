@@ -29,7 +29,7 @@ function serializeDraft(title:string,style:ListBuilderStyle,items:DraftItem[]){
  return `${title.trim()?`## ${title.trim()}\n\n`:''}${rows.join('\n')}`;
 }
 function subtreeEnd(items:DraftItem[],index:number){const depth=items[index].depth;let end=index+1;while(end<items.length&&items[end].depth>depth)end++;return end;}
-export function ListDialog({initialItems,initial,onCancel,onInsert,inline,onDraft,onStylePreview,extra,renderItemOptions,busy,error}:{initialItems:string[];initial?:ListDialogInitial;onCancel:()=>void;onInsert?:(markdown:string)=>void;inline?:boolean;onDraft?:(title:string,style:ListBuilderStyle,items:DraftItem[])=>void;onStylePreview?:(style:ListBuilderStyle)=>void;extra?:React.ReactNode;renderItemOptions?:(item:DraftItem,index:number,update:(change:(metadata:string)=>string)=>void)=>React.ReactNode;busy?:boolean;error?:string}){
+export function ListDialog({initialItems,initial,onCancel,onInsert,inline,onDraft,onStylePreview,extra,renderItemOptions,busy,error,saveStatus}:{initialItems:string[];initial?:ListDialogInitial;onCancel:()=>void;onInsert?:(markdown:string)=>void;inline?:boolean;onDraft?:(title:string,style:ListBuilderStyle,items:DraftItem[])=>void;onStylePreview?:(style:ListBuilderStyle)=>void;extra?:React.ReactNode;renderItemOptions?:(item:DraftItem,index:number,update:(change:(metadata:string)=>string)=>void)=>React.ReactNode;busy?:boolean;saveStatus?:string;error?:string}){
  const nextId=useRef(1),cardId=useId();
  const [expanded,setExpanded]=useState<Set<number>>(()=>new Set());
  const[title,setTitle]=useState(initial?.title??''),[style,setStyle]=useState<ListBuilderStyle>(initial?.style??'bullets');
@@ -68,7 +68,7 @@ export function ListDialog({initialItems,initial,onCancel,onInsert,inline,onDraf
    })}</div>
    <button type="button" className="list-add-item" onClick={()=>setItems(current=>[...current,{id:nextId.current++,text:`Item ${current.length+1}`,depth:0}])}><Plus/>Add item</button>
   </div>
-  {error&&<p role="alert">{error}</p>}<footer className="list-dialog-footer"><button type="button" onClick={onCancel}>Cancel</button><button type="button" className="primary" disabled={busy||!items.some(item=>item.text.trim())} onClick={()=>onDraft?onDraft(title,style,items):onInsert?.(serializeDraft(title,style,items))}>{initial?'Update list':'Insert'}</button></footer>
+  {error&&<p role="alert">{error}</p>}<footer className="list-dialog-footer">{saveStatus!==undefined&&<span role="status">{saveStatus}</span>}<button type="button" onClick={onCancel}>Cancel</button><button type="button" className="primary" disabled={busy||!items.some(item=>item.text.trim())} onClick={()=>onDraft?onDraft(title,style,items):onInsert?.(serializeDraft(title,style,items))}>{saveStatus==='Saving…'?'Updating…':initial?'Update list':'Insert'}</button></footer>
  </section>;
  return inline?form:<div className="list-dialog-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)onCancel();}}>{form}</div>;
 }

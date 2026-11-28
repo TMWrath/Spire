@@ -28,14 +28,14 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
  const title=embeddedTitle??note.path.split('/').at(-1)?.replace(/\.md$/i,'');
  const disabled=readOnly||busy||!!note.deleted;
  const [saveStatus,setSaveStatus]=useState('');
- const saveWithFeedback=async(content:string)=>{setSaveStatus('Saving…');try{await onSave(content);setSaveStatus('Saved');}catch(e){setSaveStatus('');throw e;}};
+ const saveWithFeedback=async(content:string)=>{setSaveStatus('Saving…');try{await onSave(content);setSaveStatus('Saved');}catch(e){setSaveStatus(e instanceof Error?e.message:'Save failed');throw e;}};
  const save=async(next:string|(()=>Promise<string>),added=false)=>{setBusy(true);setError('');try{await saveWithFeedback(typeof next==='string'?next:await next());if(added)setItem('');}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
  return <section className="interactive-list" aria-label={`${title} list`}>
   {onIndex&&<FileBreadcrumb index="List" title={title??note.path} onIndex={onIndex}/>}
   {!readOnly&&<header className="presented-list-header">{embeddedTitle===undefined&&<h1>{title}</h1>}<div className="presented-list-tabs" role="tablist" aria-label="List view">{(['list','source'] as const).map((tab,index)=><button key={tab} id={`${id}-tab-${tab}`} role="tab" type="button" aria-selected={modeTab===tab} aria-controls={`${id}-panel-${tab}`} tabIndex={modeTab===tab?0:-1} onClick={()=>setModeTab(tab)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?'list':event.key==='End'?'source':index===0?'source':'list';setModeTab(next);event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[id="${id}-tab-${next}"]`)?.focus();}}>{tab==='list'?'List':'Source'}</button>)}</div></header>}
-  {!readOnly&&<div role="status">{saveStatus}</div>}
+  {!readOnly&&modeTab==='list'&&<div role="status">{saveStatus}</div>}
   {!readOnly&&<div role="tabpanel" id={`${id}-panel-source`} aria-labelledby={`${id}-tab-source`} hidden={modeTab!=='source'}>
-   {!note.deleted?<PresentedListEditor key={content} note={note} inline uploadImage={uploadImage} onStylePreview={setPreview} onSave={saveWithFeedback} onDone={()=>setModeTab('list')}/>:<p>This list is read-only.</p>}
+   {!note.deleted?<PresentedListEditor key={content} note={note} saveStatus={saveStatus} inline uploadImage={uploadImage} onStylePreview={setPreview} onSave={saveWithFeedback} onDone={()=>setModeTab('list')}/>:<p>This list is read-only.</p>}
   </div>}
   <div role={readOnly?undefined:"tabpanel"} id={`${id}-panel-list`} aria-labelledby={readOnly?undefined:`${id}-tab-list`} hidden={modeTab!=='list'}>
   <ListTagEditor label="List tags" values={decodeListTags(listTagLine.exec(content)?.[1])} disabled readOnly onChange={()=>{}}/>
