@@ -1,0 +1,7 @@
+# Owner password recovery (Docker Compose)
+
+If you can sign in, use **Profile → Change password**. Otherwise use a trusted, unrecorded interactive terminal on the Docker host. Use the same Compose project, environment, service image containing this command, and persistent `/data` volume as the existing installation. Verify the mount before proceeding. Never delete the volume or auth.json, rerun setup, or use `down -v`.
+
+1. Stop Spire: `docker compose stop spire`. Confirm no other container or process writes to the volume. Take a protected offline backup of the volume and any external Reliquary directory. Old auth backups contain the previous verifier and sessions; keep them private and reset again after restoring one.
+2. Run `docker compose run --rm --no-deps spire node --import tsx server/reset-password.ts`. Do not use `-T`, pipes, environment variables, or password arguments. Wait for each prompt before typing; nothing echoes. Enter a different password (12–256 characters), then confirm. A lock refusal means stop and verify all writers; never bypass a live lock.
+3. After the success message, run `docker compose start spire`. Sign in with the existing username and new password and check the existing Reliquary. Every previous session, including the initiating browser, must sign in again. If a new-owner setup screen appears, stop: verify the original volume/project rather than creating an account.

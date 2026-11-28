@@ -1,5 +1,7 @@
 # Spire
 
+[Owner password change and Docker recovery](documents/password-recovery.md)
+
 **A self-hosted workspace for writing, research, and projects.**
 
 Write in a visual editor or work directly in Markdown. Keep notes, images, audio, references, and project plans together—without turning your files into a proprietary format.

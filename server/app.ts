@@ -18,6 +18,7 @@ import {sourceInputSchema} from '../shared/sources.ts';
 import { safePath,templateInputSchema } from '../shared/model.ts';
 import {visualGroupsSchema} from '../shared/visual-groups.ts';
 import {transcribeOnServer} from './voice-transcription.ts';
+import {password, matches, rotate, passwordError} from './password.ts';
 type Session = {csrf:string;expires:number};
 type Auth = {owner?:{id:string;username:string;salt:string;hash:string};sessions:Record<string,Session>};
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
@@ -32,7 +33,7 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
  app.use(cookieParser());app.use(express.json({limit:'10mb'}));
  app.get('/api/health',(_req,res)=>res.json({ok:!store.poisoned}));
  app.get('/api/bootstrap',(_req,res)=>res.json({setup:!auth.owner}));
- const credentials=z.object({username:z.string().trim().min(1).max(80),password:z.string().min(12).max(256)});
+ const credentials=z.object({username:z.string().trim().min(1).max(80),password});
  const issue=(res:Response)=>{const token=randomBytes(32).toString('hex'),csrf=randomBytes(32).toString('hex');auth.sessions[hash(token)]={csrf,expires:Date.now()+30*24*3600*1000};for(const [key,session] of Object.entries(auth.sessions))if(session.expires<Date.now())delete auth.sessions[key];saveAuth();res.cookie('spire_session',token,{httpOnly:true,secure:url.protocol==='https:',sameSite:'strict',path:'/',maxAge:30*24*3600*1000});res.json({owner:auth.owner!.id,username:auth.owner!.username,server:serverIdentity,csrf,browser:true});};
  app.use(['/api/setup','/api/login'],rateLimit({windowMs:15*60*1000,limit:20,standardHeaders:'draft-8',legacyHeaders:false}));
  app.post('/api/setup',(req,res)=>{if(auth.owner)throw new HttpError(409,'Owner already exists');const c=credentials.extend({reliquary:z.string().trim().min(1).max(100)}).parse(req.body);const salt=randomBytes(16).toString('hex');const owner={id:randomUUID(),username:c.username,salt,hash:scryptSync(c.password,salt,64,{N:32768,r:8,p:1,maxmem:64*1024*1024}).toString('hex')};store.moveReliquary(c.reliquary);auth.owner=owner;issue(res);});
@@ -55,6 +56,15 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
  app.get('/api/me',(_req,res)=>res.json(identity(res)));
  app.get('/api/reliquary',(_req,res)=>res.json(store.location()));
  app.post('/api/reliquary/migrate',(req,res)=>res.json(store.moveReliquary(z.object({name:z.string().trim().min(1).max(100)}).parse(req.body).name)));
+ app.post('/api/profile/password',rateLimit({windowMs:15*60*1000,limit:10,keyGenerator:()=> 'owner',message:{error:'Too many attempts. Try again in 15 minutes.'}}),(req,res)=>{
+  if(auth.sessions[hash(req.cookies.spire_session)]!==res.locals.session)throw new HttpError(401,'Sign in required');
+  const {current,newPassword,confirm}=req.body??{};
+  if(!password.safeParse(current).success||!matches(current,auth.owner!))throw new HttpError(403,'Current password is incorrect.');
+  const problem=passwordError(newPassword,confirm);if(problem)throw new HttpError(400,problem);
+  if(current===newPassword)throw new HttpError(400,'Choose a different password.');
+  auth=rotate(store.file('auth.json'),auth,newPassword);
+  res.clearCookie('spire_session',{path:'/'}).json({ok:true});
+ });
  app.post('/api/logout',(req,res)=>{delete auth.sessions[hash(req.cookies.spire_session)];saveAuth();res.clearCookie('spire_session',{path:'/'});res.json({ok:true});});
 
  app.post('/api/workspace/fields',(req,res)=>res.json(store.updateWorkspaceFields(req.body)));
