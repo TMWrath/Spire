@@ -18,3 +18,4 @@
 @container (min-width:300px){.file-cover-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.file-cover-actions button:last-child{grid-column:auto}}
 
 .file-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;min-width:0;flex:none;padding:.5rem 1rem}.file-heading h1{margin:0;font-size:clamp(1.35rem,3vw,1.8rem);overflow-wrap:anywhere}.file-heading>.editor-tabs{margin-left:auto;max-width:100%;min-width:0;overflow-x:auto}
+.main[data-journal] > :is(.wiki-crumb,.file-heading,.canvas){box-sizing:border-box;width:min(100%,52rem);min-width:0;margin-inline:auto;padding-inline:clamp(1rem,4vw,3rem)}
