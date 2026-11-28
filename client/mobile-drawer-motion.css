@@ -10,9 +10,7 @@
     visibility: hidden;
     transition-delay: 0s, 190ms;
   }
-  .workspace > .sidebar-backdrop { opacity: 1; transition: opacity 190ms ease; }
-  .workspace > .sidebar-backdrop[data-open="false"] { opacity: 0; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .workspace > .sidebar-backdrop { transition: none; } }
+
   @starting-style {
     .workspace > aside[data-drawer-open="true"] { translate: var(--drawer-offset) 0; }
   }
