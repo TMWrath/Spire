@@ -36,7 +36,9 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   const block=page.locator('.wiki-editor-block').filter({has:page.getByRole('button',{name:'Expand Gallery',exact:true})});
   await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
   const child=page.getByRole('region',{name:'Child',exact:true});await expect(child).toBeHidden();expect((await block.boundingBox())!.height).toBeLessThan(85);
-  await block.getByRole('button',{name:'Expand Gallery'}).click();
+  const label=block.getByRole('button',{name:'Open Gallery'}),input=page.getByRole('textbox',{name:'New name'});
+  if(phone){await label.dispatchEvent('pointerdown',{pointerType:'touch',button:0});await expect(input).toBeVisible();await input.press('Escape');await label.tap();}
+  else {for(const rename of [()=>label.dblclick(),()=>label.click({button:'right'}),()=>label.press('F2')]){await rename();await expect(input).toBeFocused();await input.press('Escape');}await label.click();}
   const close=page.getByRole('button',{name:'Collapse Gallery',exact:true});await expect(close).toHaveAttribute('aria-expanded','true');
   await expect(child).toBeVisible();await close.click();await expect(child).toBeHidden();await expect(block.locator(':scope > div[hidden]')).toHaveCount(1);
  });
