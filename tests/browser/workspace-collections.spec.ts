@@ -306,6 +306,8 @@ test('mobile file tasks append images and retain a scrollable carousel',async({p
  await expect(page.getByText('Open a file from the sidebar to begin.',{exact:true})).toHaveCount(0);
  await collection.getByRole('textbox',{name:'Task title',exact:true}).fill('Draft scene');
  await collection.getByRole('button',{name:'Add task',exact:true}).click();
+ const disclose=async()=>{await collection.getByRole('button',{name:'Expand group Unsorted',exact:true}).click();await collection.getByRole('button',{name:'Expand task Draft scene',exact:true}).click();};
+ await disclose();
  const checkbox=collection.getByRole('checkbox',{name:'Complete Draft scene',exact:true});
  await expect(checkbox).toBeVisible();
  const picker=collection.getByLabel('Add images for Draft scene',{exact:true});
@@ -320,6 +322,7 @@ test('mobile file tasks append images and retain a scrollable carousel',async({p
  const nav=page.getByRole('group',{name:'Files sections',exact:true}).getByRole('button',{name:'Tasks',exact:true});
  if(!await nav.isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();
  await nav.click();
+ await disclose();
  await expect(carousel.locator('img')).toHaveCount(2);
 });
 
@@ -419,15 +422,18 @@ test('Project Add Group opens creation in that project',async({page})=>{
  const view=page.getByRole('region',{name:'Wiki page',exact:true});
  await expect(view.getByRole('tab',{name:'Wiki',exact:true})).toHaveAttribute('aria-selected','true');
  await view.getByRole('tab',{name:'Source',exact:true}).click();
+ await view.getByRole('button',{name:'Expand Overview',exact:true}).click();
  await view.getByRole('textbox',{name:'Overview Markdown'}).fill('### Entry heading\n\n**Saved text**');
  const addSection=async(type:string,title:string)=>{
   await view.getByRole('button',{name:'Add section'}).click();
   await view.getByLabel('Section type').selectOption(type);
-  const block=view.getByRole('group',{name:'New section',exact:true});
-  await block.getByRole('button',{name:'New section',exact:true}).click();
-  await view.getByLabel('Section title').fill(title);
-  await view.getByLabel('Section title').press('Enter');
-  return view.getByRole('group',{name:title,exact:true});
+  const block=view.getByRole('region',{name:'New section',exact:true});
+  await block.getByRole('button',{name:'Open New section',exact:true}).press('F2');
+  await block.getByLabel('New name').fill(title);
+  await block.getByLabel('New name').press('Enter');
+  const section=view.getByRole('region',{name:title,exact:true});
+  await section.getByRole('button',{name:'Expand '+title,exact:true}).click();
+  return section;
  };
  const raw=await addSection('markdown','Raw');
  await raw.getByRole('checkbox',{name:'Collapsible in Wiki view'}).check();
@@ -458,7 +464,7 @@ test('Project Add Group opens creation in that project',async({page})=>{
    await expect(gallery.getByRole('button',{name:'Remove photo 2'})).toBeEnabled();
  await gallery.getByLabel('Photo 1 caption or source').fill('From https://example.org/gallery');
  for(const order of ['text-image','image-text']){
-  const pair=await addSection(order,order);await pair.getByLabel('Section text').fill('First line\nSecond line');await pair.getByLabel('Upload image').setInputFiles({name:order+'.png',mimeType:'image/png',buffer});await pair.getByLabel('Caption or source URL').fill('https://example.org/'+order);
+  const pair=await addSection(order,order);await pair.getByRole('textbox',{name:'Section text',exact:true}).fill('First line\nSecond line');await pair.getByLabel('Upload image').setInputFiles({name:order+'.png',mimeType:'image/png',buffer});await pair.getByLabel('Caption or source URL').fill('https://example.org/'+order);
  }
  await addSection('list','Supplies');
  const checklist=view.getByRole('region',{name:'Supplies list',exact:true});
@@ -482,6 +488,7 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await view.locator('.wiki-actions').getByRole('button',{name:'Cancel',exact:true}).click();
  await facts.getByRole('button',{name:'Add subsection'}).click();
  await facts.getByLabel('Section type').selectOption('markdown');
+ await view.getByRole('button',{name:'Expand New subsection',exact:true}).click();
  await view.getByRole('textbox',{name:'New subsection Markdown'}).fill('Nested detail');
  await view.getByRole('button',{name:'Save page'}).click();
  await expect(view.getByRole('button',{name:'Saved',exact:true})).toBeDisabled();
@@ -514,7 +521,19 @@ test('Project Add Group opens creation in that project',async({page})=>{
  await expect(view.getByRole('cell',{name:'A | B'})).toBeVisible();
  await expect(view.getByRole('cell',{name:'Extra'})).toBeVisible();
  await view.getByRole('button',{name:'Enlarge image: Tiny photo',exact:true}).scrollIntoViewIfNeeded();
- await expect.poll(()=>view.getByRole('button',{name:'Enlarge image: Tiny photo',exact:true}).locator('img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBe(1);
+ const photo=view.getByRole('button',{name:'Enlarge image: Tiny photo',exact:true});
+ const url=await photo.evaluate((img:HTMLImageElement)=>img.currentSrc);
+ const response=await page.request.get(url);
+ expect(response.status()).toBe(200);
+ expect(response.headers()['content-type']).toMatch(/^image\/png/);
+ for(const width of [1280,673,390]){
+  await page.setViewportSize({width,height:850});
+  await expect.poll(()=>photo.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth)).toBe(1);
+  const crumb=view.getByRole('navigation',{name:'Wiki breadcrumb'});
+  await expect(crumb.locator('[aria-current="page"]')).toBeVisible();
+  expect(await crumb.evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('.wiki-header')!.getBoundingClientRect().top+1)).toBe(true);
+ }
+ await page.setViewportSize({width:1280,height:850});
  await expect(view.getByText('Separate widget')).toBeHidden();
  for(const name of ['Page Index','Properties','Related'])await expect(view.getByRole('heading',{name,exact:true})).toHaveCount(0);
  const index=page.locator('.wiki-context-index');

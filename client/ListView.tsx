@@ -1,4 +1,4 @@
-import {Home} from 'lucide-react';
+import {FileBreadcrumb} from './FileBreadcrumb';
 import React,{useEffect,useState} from 'react';
 import type {ListBuilderStyle} from './ListDialog';
 import {PresentedListEditor,settingsLine,markers as styleMarkers,heroTag,ratingTag,metadata as tags,metadataPieces,itemLabels} from './PresentedListEditor';
@@ -31,7 +31,7 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
  const saveWithFeedback=async(content:string)=>{setSaveStatus('Saving…');try{await onSave(content);setSaveStatus('Saved');}catch(e){setSaveStatus('');throw e;}};
  const save=async(next:string|(()=>Promise<string>),added=false)=>{setBusy(true);setError('');try{await saveWithFeedback(typeof next==='string'?next:await next());if(added)setItem('');}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
  return <section className="interactive-list" aria-label={`${title} list`}>
-  {onIndex&&<nav className="wiki-crumb" aria-label="List breadcrumb"><button type="button" onClick={onIndex}><Home size={16}/> List</button><span>/</span><span>{title}</span></nav>}
+  {onIndex&&<FileBreadcrumb index="List" title={title??note.path} onIndex={onIndex}/>}
   {!readOnly&&<header className="presented-list-header">{embeddedTitle===undefined&&<h1>{title}</h1>}<div className="presented-list-tabs" role="tablist" aria-label="List view">{(['list','source'] as const).map((tab,index)=><button key={tab} id={`${id}-tab-${tab}`} role="tab" type="button" aria-selected={modeTab===tab} aria-controls={`${id}-panel-${tab}`} tabIndex={modeTab===tab?0:-1} onClick={()=>setModeTab(tab)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?'list':event.key==='End'?'source':index===0?'source':'list';setModeTab(next);event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[id="${id}-tab-${next}"]`)?.focus();}}>{tab==='list'?'List':'Source'}</button>)}</div></header>}
   {!readOnly&&<div role="status">{saveStatus}</div>}
   {!readOnly&&<div role="tabpanel" id={`${id}-panel-source`} aria-labelledby={`${id}-tab-source`} hidden={modeTab!=='source'}>
