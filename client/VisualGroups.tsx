@@ -16,8 +16,9 @@ export function VisualSection({name,index,children,project=false,color,icon,hero
  const media=(path:string)=>'/api/attachment?path='+encodeURIComponent(path);
  return <section className={`visual-section${project?' project-visual-section':''}`} aria-label={(project?'Project ':'Group ')+name} style={{'--group-color':groupColor,'--group-action-border':groupColor.toLowerCase()==='#000000'?'#b5b5b5':undefined,'--group-foreground':groupForeground(groupColor),'--project-hero-x':heroX+'%','--project-hero-y':heroY+'%'} as React.CSSProperties}>
   <div className="visual-section-title"><button type="button" className="visual-section-toggle" aria-label={`${collapsed?'Expand':'Collapse'} ${project?'project':'group'} ${name}`} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}>{project&&icon&&<img className="project-icon" src={media(icon)} alt=""/>}{name}</button><div className="visual-section-actions">{project&&onPin&&<button type="button" className="visual-section-edit project-pin" aria-label={`${pinned?'Unpin':'Pin'} project ${name}`} aria-pressed={pinned} onClick={onPin}><ProjectPinIcon pinned={pinned}/></button>}{(!project||!collapsed)&&onTasks&&<button type="button" className="visual-section-edit" aria-label={`Tasks for ${name}`} onClick={onTasks}>{progress??0}%</button>}{(!project||!collapsed)&&onAdd&&<button type="button" className="visual-section-edit" aria-label={`Add items to ${name}`} onClick={onAdd}><Plus aria-hidden="true"/></button>}{(!project||!collapsed)&&onEdit&&<button type="button" className="visual-section-edit" aria-label={`Edit ${project?'project':'group'} ${name}`} onClick={onEdit}><Pencil aria-hidden="true"/></button>}{project&&!collapsed&&onDelete&&<button type="button" className="visual-section-edit" aria-label={`Delete project ${name}`} onClick={onDelete}><Trash2 aria-hidden="true"/></button>}</div></div>
-  {project&&hero&&!collapsed&&<img className="project-hero" src={media(hero)} alt=""/>}
-  <div className="visual-section-items" hidden={collapsed}>{children}</div>
+  <div className="visual-slide" data-open={!collapsed} inert={collapsed}><div className="visual-slide-inner">
+  {project&&hero&&<img className="project-hero" src={media(hero)} alt=""/>}
+  <div className="visual-section-items">{children}</div></div></div>
  </section>;
 }
 
