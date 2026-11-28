@@ -179,6 +179,10 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  const collapsed=options.getByRole('group',{name:'First item',exact:true});
  await expect(collapsed.getByRole('button',{name:'Delete item 1',exact:true})).toBeVisible();
  await expect(options.getByRole('group',{name:'First item',exact:true}).getByRole('button',{name:'Edit item 1'})).toBeVisible();
+ await expect(view.getByRole('navigation',{name:'List breadcrumb'})).toContainText('Packing');
+ const label=collapsed.getByRole('button',{name:'Open First item'});
+ await label.dblclick();await options.getByRole('textbox',{name:'New name'}).fill('Renamed item');await options.getByRole('textbox',{name:'New name'}).press('Enter');
+ await options.getByRole('button',{name:'Open Renamed item'}).press('F2');await options.getByRole('textbox',{name:'New name'}).fill('First item');await options.getByRole('textbox',{name:'New name'}).press('Enter');
  const typography=()=>view.getByRole('tabpanel',{name:'List',exact:true}).getByText('First item',{exact:true}).evaluate(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.color,s.opacity]});
  await rendered.click();
  const checklistTypography=await typography();
