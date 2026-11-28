@@ -174,13 +174,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 .continuous-actions{overscroll-behavior-x:contain;overflow-anchor:none;scrollbar-width:none}.action-cycle{display:flex;flex:0 0 max-content;align-items:inherit;gap:inherit}.action-cycle>*{flex-shrink:0}
 
-/* Mouse users need a visible, draggable control on horizontal rails. */
-@media (any-hover:hover) and (any-pointer:fine){
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel){scrollbar-width:auto;scrollbar-color:auto}
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel)::-webkit-scrollbar{display:block;height:14px}
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel)::-webkit-scrollbar-track{background:#282828}
- html body :is(.continuous-actions,.workspace-carousel.sidebar-tabs,.editor-tabs,.project-sheets-rail,.recent-file-carousel)::-webkit-scrollbar-thumb{background:#aaa;border:2px solid #282828;border-radius:8px}
-}
+/* Hide scrollbar chrome without changing native overflow or input handling. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 @media (hover:hover) and (pointer:fine){.recent-file-carousel{scroll-snap-type:none;user-select:none}}
 
