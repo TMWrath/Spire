@@ -6,7 +6,7 @@
 .server-settings{border-bottom:1px solid #333;padding-bottom:24px;margin-bottom:24px}
 .device-workspace-selector{display:grid;gap:7px;padding:10px 0;border-bottom:1px solid #333}
 .device-workspace-selector>span{font-size:12px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.08em}
-.device-workspace-selector>div{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:1px 0 6px}
+.device-workspace-selector>div{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;padding:1px 0 6px}
 .device-workspace-selector button{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;max-width:190px;min-height:34px;padding:6px 10px;border:1px solid #3a3a3a;border-radius:8px;background:#151515;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .device-workspace-selector button[aria-pressed="true"]{border-color:#888;background:#242424;color:#fff}
 .device-workspace-selector button:disabled{opacity:.5}
