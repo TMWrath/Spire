@@ -1,0 +1,20 @@
+@media (width < 980px) {
+  .workspace > aside[data-drawer-open] {
+    --drawer-offset: -104%;
+    transition: translate 190ms cubic-bezier(.2,.75,.25,1), visibility 0s;
+  }
+  .workspace > aside.context[data-drawer-open] { --drawer-offset: 104%; }
+  .workspace > aside[data-drawer-open="false"] {
+    translate: var(--drawer-offset) 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition-delay: 0s, 190ms;
+  }
+  @starting-style {
+    .workspace > aside[data-drawer-open="true"] { translate: var(--drawer-offset) 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .workspace > aside[data-drawer-open] { transition: none; }
+  }
+  .workspace:has(> aside[data-drawer-open]) { overflow-x: clip; }
+}
