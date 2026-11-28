@@ -1,9 +1,24 @@
 .wiki-grid img[aria-haspopup="dialog"] { cursor: zoom-in; }
 .wiki-grid img[aria-haspopup="dialog"]:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.wiki-enlargement { padding: 0; border: 0; max-width: 94vw; max-height: 94dvh; border-radius: .75rem; background: #181a21; color: white; overscroll-behavior: contain; }
-.wiki-enlargement::backdrop { background: rgb(0 0 0 / 80%); }
-.wiki-enlargement-card { display: grid; justify-items: center; gap: .5rem; padding: .75rem; }
-.wiki-enlargement-card button { justify-self: end; min-width: 44px; min-height: 44px; font-size: 1.5rem; }
-.wiki-enlargement-card img { width: min(88vw, 90rem); height: min(65dvh, 60rem); object-fit: contain; }
-.wiki-enlargement-credit { max-width: 85vw; overflow-wrap: anywhere; white-space: pre-wrap; }
-.wiki-enlargement-credit a { color: #a9d9ff; }
+.wiki-enlargement {
+  width: fit-content; padding: 0; max-width: calc(100vw - 24px); max-height: 94dvh;
+  background: var(--surface-app); color: var(--text-primary);
+  border: 1px solid var(--line-subtle); border-radius: 12px; overscroll-behavior: contain;
+}
+.wiki-enlargement::backdrop { background: rgb(0 0 0 / 84%); }
+.wiki-enlargement-card { display: grid; justify-items: center; padding: 6px; gap: 6px; }
+.wiki-enlargement-card button {
+  justify-self: end; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: var(--control-radius);
+  background: var(--surface-raised); color: var(--text-primary); font-size: 1.5rem; line-height: 1;
+}
+.wiki-enlargement-card button:hover { background: var(--surface-hover); }
+.wiki-enlargement :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.wiki-enlargement-card img {
+  display: block; width: auto; height: auto; max-width: calc(100vw - 40px); max-height: calc(88dvh - 64px);
+  object-fit: contain; border-radius: var(--control-radius);
+}
+/* Let the photo set the track width, even with a long source URL. */
+.wiki-enlargement-credit { justify-self: stretch; contain: inline-size; padding: 4px; color: var(--text-secondary); overflow-wrap: anywhere; white-space: pre-wrap; }
+.wiki-enlargement-credit a { color: var(--text-primary); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .wiki-enlargement, .wiki-enlargement * { animation: none; transition: none; } }
