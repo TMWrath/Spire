@@ -1,3 +1,14 @@
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 180ms ease-out, content-visibility 180ms allow-discrete;
+    }
+    .workspace details[open]::details-content { block-size: auto; }
+  }
+}
 @media (width < 980px) {
   .workspace > aside[data-drawer-open] {
     --drawer-offset: -104%;
