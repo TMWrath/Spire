@@ -45,7 +45,7 @@ for(const width of [390,673])test(`Mobile sidebar row spacing at ${width}px`,asy
   const add=actions.getByRole('button',{name:'Add File',exact:true});
   for(const [row,next] of [[general,files],[files,add],[add,search]]){
    const a=(await row.boundingBox())!, b=(await next.boundingBox())!;
-   expect(b.y-a.y-a.height).toBeGreaterThanOrEqual(12);
+   expect.soft(b.y-a.y-a.height, `gap after ${await row.innerText()}`).toBeCloseTo(16,0);
   }
  }
 });
