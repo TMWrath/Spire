@@ -68,7 +68,7 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
     <input aria-label="First item" placeholder="First item" required value={newSection.item} onChange={e=>setSection({...newSection,item:e.target.value})} disabled={saveStatus==='Saving…'}/>
     <button className="primary" disabled={disabled||saveStatus==='Saving…'||!newSection.name.trim()||!newSection.item.trim()}>Save section</button>
     <button type="button" disabled={saveStatus==='Saving…'} onClick={()=>{setSection(null);setError('');}}>Cancel</button>
-   </form>:<button type="button" disabled={disabled||saveStatus==='Saving…'} onClick={()=>{setError('');setSection({id:note.id,name:'',item:''});}}>Add section</button>)}
+   </form>:<button className="list-section-add" type="button" disabled={disabled||saveStatus==='Saving…'} onClick={()=>{setError('');setSection({id:note.id,name:'',item:''});}}>Add section</button>)}
    {error&&modeTab==='source'&&<p role="alert">{error}</p>}
   </div>}
   <div role={readOnly?undefined:"tabpanel"} id={`${id}-panel-list`} aria-labelledby={readOnly?undefined:`${id}-tab-list`} hidden={modeTab!=='list'}>
