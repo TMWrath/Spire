@@ -10,6 +10,25 @@ async function openHome(page:import('@playwright/test').Page,username:string,exi
 }
 
 test.describe('Home dashboard',()=>{
+ test('Home cover uploads, plays muted, survives reload, and can be removed',async({page})=>{
+  const {execFileSync}=await import('node:child_process');
+  const clip=execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=blue:s=64x64:d=0.5','-c:v','libvpx','-f','webm','pipe:1']);
+  await openHome(page,'home-cover-test',false);
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByRole('tab',{name:'Home',exact:true}).click();
+  await page.getByLabel('Add Home cover',{exact:true}).setInputFiles({name:'cover.webm',mimeType:'video/webm',buffer:clip});
+  await expect(page.getByRole('status').filter({hasText:'Home cover saved.'})).toBeVisible();
+  await page.getByRole('button',{name:'Home',exact:true}).click();
+  const video=page.locator('.home-dashboard video');
+  await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return el.muted&&el.loop&&el.playsInline&&!el.paused&&el.readyState>=2;})).toBe(true);
+  await page.reload();
+  await expect(video).toBeVisible();
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByRole('tab',{name:'Home',exact:true}).click();
+  await page.getByRole('button',{name:'Remove Home cover',exact:true}).click();
+  await page.getByRole('button',{name:'Home',exact:true}).click();
+  await expect(video).toHaveCount(0);
+ });
  test('fresh Home has no optional widgets',async({page})=>{
   await openHome(page,'home-empty-default',false);
   await expect(page.locator('.home-widget')).toHaveCount(0);
