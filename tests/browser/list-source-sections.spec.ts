@@ -13,6 +13,18 @@ test('Source shows all list sections and saves edits without losing the others',
  await expect(source.getByRole('group',{name:'Dog food',exact:true})).toBeVisible();
  await expect(source.getByRole('group',{name:'Rice',exact:true})).toBeVisible();
  await expect(source.getByRole('group',{name:'Benadryl',exact:true})).toBeVisible();
+ for(const width of [390,673]){
+  await page.setViewportSize({width,height:900});
+  const cards=source.locator('.list-section-card');
+  await expect(cards).toHaveCount(3,{timeout:2500});
+  const first=cards.nth(0),second=cards.nth(1);
+  await expect(first.getByRole('heading',{name:"Sam's Club"})).toBeVisible();
+  await expect(first.getByRole('button',{name:"Remove section Sam's Club"})).toBeVisible();
+  await expect(first).toHaveCSS('border-bottom-style','solid');
+  const a=(await first.boundingBox())!,b=(await second.boundingBox())!;
+  expect(b.y-a.y-a.height).toBeGreaterThanOrEqual(12);
+  expect(a.x+a.width).toBeLessThanOrEqual(width);
+ }
  const first=source.locator('.list-editor-inline').nth(0),third=source.locator('.list-editor-inline').nth(2);
  await first.getByRole('button',{name:'Edit item 1'}).click();await first.getByLabel('List item 1').fill('Premium dog food');
  await third.getByRole('button',{name:'Edit item 1'}).click();await third.getByLabel('List item 1').fill('Liquid Benadryl');
