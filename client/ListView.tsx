@@ -17,6 +17,8 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
  const [preview,setPreview]=useState<ListBuilderStyle|null>(null);
  const [modeTab,setModeTab]=useState<'list'|'source'>('list');
  const {content}=note, stored=settingsLine.exec(content);
+ const [draftSlots,setDraftSlots]=useState<Record<string,number[]>>({});
+ const retained=draftSlots[note.id]??[];
  const [filter,setFilter]=useState('');
  useEffect(()=>setFilter(''),[note.id]);
  const itemTags=normalizeListTags(Array.from(content.matchAll(/ <!-- spire:list-labels ([^<>]+) -->/g)).flatMap(m=>decodeListTags(m[1])));
@@ -34,7 +36,7 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
   {onIndex&&<FileBreadcrumb index="List" title={title??note.path} onIndex={onIndex}/>}
   {!readOnly&&<FileHeading className="presented-list-header" title={embeddedTitle===undefined?title:undefined}><div className="presented-list-tabs" role="tablist" aria-label="List view">{(['list','source'] as const).map((tab,index)=><button key={tab} id={`${id}-tab-${tab}`} role="tab" type="button" aria-selected={modeTab===tab} aria-controls={`${id}-panel-${tab}`} tabIndex={modeTab===tab?0:-1} onClick={()=>setModeTab(tab)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?'list':event.key==='End'?'source':index===0?'source':'list';setModeTab(next);event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[id="${id}-tab-${next}"]`)?.focus();}}>{tab==='list'?'List':'Source'}</button>)}</div></FileHeading>}
   {!readOnly&&<div role="tabpanel" id={`${id}-panel-source`} aria-labelledby={`${id}-tab-source`} hidden={modeTab!=='source'}>
-   {!note.deleted?<PresentedListEditor key={content} note={note} saveStatus={saveStatus} inline uploadImage={uploadImage} onStylePreview={setPreview} onSave={saveWithFeedback} onDone={()=>setModeTab('list')}/>:<p>This list is read-only.</p>}
+   {!note.deleted?Array.from({length:Math.max(1,lists.length,...retained.map(i=>i+1))},(_,index)=><PresentedListEditor key={`${note.id}:${index}`} sectionIndex={index} absent={index>=Math.max(1,lists.length)} onDirty={dirty=>setDraftSlots(previous=>{const slots=previous[note.id]??[];if(slots.includes(index)===dirty)return previous;return {...previous,[note.id]:dirty?[...slots,index]:slots.filter(i=>i!==index)};})} note={note} saveStatus={saveStatus} inline uploadImage={uploadImage} onStylePreview={setPreview} onSave={saveWithFeedback} onDone={()=>setModeTab('list')}/>):<p>This list is read-only.</p>}
   </div>}
   <div role={readOnly?undefined:"tabpanel"} id={`${id}-panel-list`} aria-labelledby={readOnly?undefined:`${id}-tab-list`} hidden={modeTab!=='list'}>
   {!readOnly&&!note.deleted&&<form onSubmit={e=>{e.preventDefault();const value=item.trim();if(!value||disabled)return;const marker=mode==='checklist'?'- [ ]':last?.style==='numbered'?'1.':last?.style==='lettered'?'a.':last?.style==='bullets'?'*':'-';const at=last?.end??(stored?.index??content.length);const before=content.slice(0,at),after=content.slice(at);void save((last?before:before.trimEnd())+(last?'\n':'\n\n')+marker+' '+value+(after.startsWith('\n')?after:'\n'+(after?'\n'+after:'')),true);}}><input aria-label="New list item" placeholder="Add an item…" value={item} onChange={e=>setItem(e.target.value)} disabled={disabled}/><button className="primary" disabled={disabled||!item.trim()}>Add item</button></form>}

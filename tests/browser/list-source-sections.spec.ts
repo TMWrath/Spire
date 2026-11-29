@@ -1,0 +1,26 @@
+import {randomUUID} from 'node:crypto';
+import {test,expect} from './fixtures';
+test('Source shows all list sections and saves edits without losing the others',async({page,baseURL})=>{
+ const headers={origin:baseURL!};const setup=await page.request.post('/api/setup',{headers,data:{reliquary:'Test',username:'reader',password:'disposable-test-password'}});const csrf=(await setup.json()).csrf;
+ const id=randomUUID(),path='Journal/Shopping.md';const content="<!-- spire:presentation list -->\n# Shopping\n\n## Sam's Club\n\n- [ ] Dog food\n\n## Check prices\n\n- [x] Rice\n\n## Walmart\n\n- [ ] Benadryl\n";
+ expect((await page.request.post('/api/mutate',{headers:{...headers,'X-CSRF-Token':csrf},data:{id,op:randomUUID(),base:0,path,content,deleted:false}})).ok()).toBeTruthy();
+ await page.setViewportSize({width:390,height:900});await page.goto('/');
+ if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();
+ if(!await page.locator('#sidebar-journal').isVisible())await page.getByRole('button',{name:'Journal',exact:true}).first().click();
+ await page.locator('#sidebar-journal button[title^="Journal/Shopping"]').click();
+ const view=page.getByRole('region',{name:'Shopping list'});await view.getByRole('tab',{name:'Source'}).click();
+ const source=view.getByRole('tabpanel',{name:'Source'});
+ await expect(source.getByRole('group',{name:'Dog food',exact:true})).toBeVisible();
+ await expect(source.getByRole('group',{name:'Rice',exact:true})).toBeVisible();
+ await expect(source.getByRole('group',{name:'Benadryl',exact:true})).toBeVisible();
+ const first=source.locator('.list-editor-inline').nth(0),third=source.locator('.list-editor-inline').nth(2);
+ await first.getByRole('button',{name:'Edit item 1'}).click();await first.getByLabel('List item 1').fill('Premium dog food');
+ await third.getByRole('button',{name:'Edit item 1'}).click();await third.getByLabel('List item 1').fill('Liquid Benadryl');
+ await first.getByRole('button',{name:'Update list'}).click();
+ await expect(third.getByLabel('List item 1')).toHaveValue('Liquid Benadryl');
+ await third.getByRole('button',{name:'Update list'}).click();
+ await expect.poll(async()=>{const s=await(await page.request.get('/api/snapshot')).json();return s.notes.find((n:any)=>n.id===id)?.content;}).toContain('Liquid Benadryl');
+ const s=await(await page.request.get('/api/snapshot')).json();const saved=s.notes.find((n:any)=>n.id===id).content;
+ expect(saved).toContain('- [ ] Premium dog food');expect(saved).toContain('- [x] Rice');expect(saved).toContain('## Walmart');
+ await page.reload();
+});
