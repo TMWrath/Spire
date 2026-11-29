@@ -30,7 +30,7 @@ export function PresentedListEditor({note,inline,saveStatus,onCancel,onSave,onSt
   if(busy||saveStatus==='Saving…')return;
   const current=note.content, oldLists=documentLists(source), currentLists=documentLists(current), target=currentLists[sectionIndex];
   const oldSection=list&&source.slice(list.start,list.end), currentSection=target&&current.slice(target.start,target.end);
-  if(current!==source&&(oldLists.length!==currentLists.length||oldSection!==currentSection||oldLists.some((entry,i)=>i!==sectionIndex&&entry.title!==currentLists[i]?.title))){setError('This section changed while editing. Your draft is retained; cancel and reopen to load the latest items.');return;}
+  if(current!==source&&(oldLists.length>currentLists.length||(!list&&oldLists.length!==currentLists.length)||oldSection!==currentSection||oldLists.some((entry,i)=>i!==sectionIndex&&entry.title!==currentLists[i]?.title))){setError('This section changed while editing. Your draft is retained; cancel and reopen to load the latest items.');return;}
   setBusy(true);setError('');
   try{
    const originalHeading=list&&/^(#{1,6})\s/.exec(source.slice(list.start,list.end))?.[1];

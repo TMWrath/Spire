@@ -16,6 +16,12 @@ test('Source shows all list sections and saves edits without losing the others',
  const first=source.locator('.list-editor-inline').nth(0),third=source.locator('.list-editor-inline').nth(2);
  await first.getByRole('button',{name:'Edit item 1'}).click();await first.getByLabel('List item 1').fill('Premium dog food');
  await third.getByRole('button',{name:'Edit item 1'}).click();await third.getByLabel('List item 1').fill('Liquid Benadryl');
+ await source.getByRole('button',{name:'Add section',exact:true}).click();
+ await source.getByLabel('Section name').fill('Pharmacy');
+ await source.getByLabel('First item').fill('Bandages');
+ await source.getByRole('button',{name:'Save section',exact:true}).click();
+ await expect(source.getByRole('group',{name:'Bandages',exact:true})).toBeVisible();
+ await expect(first.getByLabel('List item 1')).toHaveValue('Premium dog food');
  await first.getByRole('button',{name:'Update list'}).click();
  await expect(third.getByLabel('List item 1')).toHaveValue('Liquid Benadryl');
  await third.getByRole('button',{name:'Update list'}).click();
