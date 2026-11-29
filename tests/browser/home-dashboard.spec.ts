@@ -19,7 +19,7 @@ test.describe('Home dashboard',()=>{
   await page.getByLabel('Add Home cover',{exact:true}).setInputFiles({name:'cover.webm',mimeType:'video/webm',buffer:clip});
   await expect(page.getByRole('status').filter({hasText:'Home cover saved.'})).toBeVisible();
   await page.getByRole('button',{name:'Home',exact:true}).click();
-  const video=page.locator('.home-dashboard video');
+  const video=page.locator('.main > .home-cover video');
   await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return el.muted&&el.loop&&el.playsInline&&!el.paused&&el.readyState>=2;})).toBe(true);
   await page.reload();
   await expect(video).toBeVisible();
