@@ -20,6 +20,13 @@ test('Source shows all list sections and saves edits without losing the others',
   const first=cards.nth(0),second=cards.nth(1);
   await expect(first.getByRole('heading',{name:"Sam's Club"})).toBeVisible();
   await expect(first.getByRole('button',{name:"Remove section Sam's Club"})).toBeVisible();
+  const footer=first.locator('.list-dialog-footer');
+  const remove=footer.getByRole('button',{name:"Remove section Sam's Club"}),update=footer.getByRole('button',{name:'Update list'});
+  await expect(remove).toBeVisible({timeout:2000});
+  const r=(await remove.boundingBox())!,u=(await update.boundingBox())!;
+  expect(Math.abs(r.y-u.y)).toBeLessThan(3);
+  await expect(first.getByText('Title',{exact:true})).toHaveCount(0);
+  await expect(first.getByRole('textbox',{name:'Title',exact:true})).toHaveValue("Sam's Club");
   await expect(first).toHaveCSS('border-bottom-style','solid');
   const a=(await first.boundingBox())!,b=(await second.boundingBox())!;
   expect(b.y-a.y-a.height).toBeGreaterThanOrEqual(12);
