@@ -6,6 +6,8 @@ import type {Note} from '../shared/model';
 import {documentLists} from './document-structures';
 import {attachmentUrl} from './attachment-urls';
 import './list-view.css';
+import {GripVertical,Trash2} from 'lucide-react';
+import {useBlockDrag} from './useBlockDrag';
 import {listTagLine,decodeListTags,normalizeListTags} from './list-tags';
 import {ListTagEditor,TagFilter} from './ListTagEditor';
 
@@ -34,11 +36,32 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
  const [saveStatus,setSaveStatus]=useState('');
  const saveWithFeedback=async(content:string)=>{setSaveStatus('Saving…');try{await onSave(content);setSaveStatus('Saved');}catch(e){setSaveStatus(e instanceof Error?e.message:'Save failed');throw e;}};
  const save=async(next:string|(()=>Promise<string>),added=false)=>{setBusy(true);setError('');try{await saveWithFeedback(typeof next==='string'?next:await next());if(added)setItem('');}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
+ const [opened,setOpened]=useState<Record<string,number[]>>({});
+ const reorderable=lists.length>1&&lists.every((list,i)=>/^#{2,6}[ \t]/.test(content.slice(list.start))&&(i===0||/^\s+$/.test(content.slice(lists[i-1].end,list.start))));
+ const locked=disabled||saveStatus==='Saving…'||retained.length>0;
+ const latest=React.useRef({content,locked});latest.current={content,locked};
+ const reorder=(from:number,slot:number)=>{
+  if(!reorderable||latest.current.locked||latest.current.content!==content||slot<0||slot>lists.length||slot===from||slot===from+1)return;
+  const order=lists.map((_,i)=>i);order.splice(from,1);order.splice(slot>from?slot-1:slot,0,from);
+  const next=lists.map((list,i)=>content.slice(i===0?0:lists[i-1].end,list.start)+content.slice(lists[order[i]].start,lists[order[i]].end)).join('')+content.slice(lists.at(-1)!.end);
+  setOpened(previous=>({...previous,[note.id]:(previous[note.id]??[]).map(i=>order.indexOf(i)).filter(i=>i>=0)}));
+  void save(next);
+ };
+ const startDrag=useBlockDrag(()=>lists.map((_,i)=>i),i=>i+1,reorder);
+ const removeSection=(index:number)=>{if(retained.length){setError('Save or cancel your section edits before removing a section.');return;}const section=lists[index];if(window.confirm(`Remove “${section.title}” and all its items?`)){setOpened(previous=>({...previous,[note.id]:(previous[note.id]??[]).filter(i=>i!==index).map(i=>i>index?i-1:i)}));void save(content.slice(0,section.start)+content.slice(section.end));}};
  return <section className="interactive-list" aria-label={`${title} list`}>
   {onIndex&&<FileBreadcrumb index="List" title={title??note.path} onIndex={onIndex}/>}
   {!readOnly&&<FileHeading className="presented-list-header" title={embeddedTitle===undefined?title:undefined}><div className="presented-list-tabs" role="tablist" aria-label="List view">{(['list','source'] as const).map((tab,index)=><button key={tab} id={`${id}-tab-${tab}`} role="tab" type="button" aria-selected={modeTab===tab} aria-controls={`${id}-panel-${tab}`} tabIndex={modeTab===tab?0:-1} onClick={()=>setModeTab(tab)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?'list':event.key==='End'?'source':index===0?'source':'list';setModeTab(next);event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[id="${id}-tab-${next}"]`)?.focus();}}>{tab==='list'?'List':'Source'}</button>)}</div></FileHeading>}
   {!readOnly&&<div role="tabpanel" id={`${id}-panel-source`} aria-labelledby={`${id}-tab-source`} hidden={modeTab!=='source'}>
-   {!note.deleted?Array.from({length:Math.max(1,lists.length,...retained.map(i=>i+1))},(_,index)=><section className="list-section-card" key={`${note.id}:${index}`}><PresentedListEditor sectionIndex={index} absent={index>=Math.max(1,lists.length)} onDirty={dirty=>setDraftSlots(previous=>{const slots=previous[note.id]??[];if(slots.includes(index)===dirty)return previous;return {...previous,[note.id]:dirty?[...slots,index]:slots.filter(i=>i!==index)};})} note={note} saveStatus={saveStatus} inline uploadImage={uploadImage} onStylePreview={setPreview} onSave={saveWithFeedback} onDone={()=>setModeTab('list')} footerAction={lists[index]?.title&&/^#{2,6}[ \t]/.test(content.slice(lists[index].start))&&<button data-section-remove type="button" aria-label={`Remove section ${lists[index].title}`} disabled={disabled||saveStatus==='Saving…'} onClick={()=>{if(retained.length){setError('Save or cancel your section edits before removing a section.');return;}const section=lists[index];if(window.confirm(`Remove “${section.title}” and all its items?`))void save(content.slice(0,section.start)+content.slice(section.end));}}>Remove section</button>}/></section>):<p>This list is read-only.</p>}
+   {!note.deleted?<div className="list-item-stack">{Array.from({length:Math.max(1,lists.length,...retained.map(i=>i+1))},(_,index)=>{
+    const list=lists[index],name=list?.title||`Section ${index+1}`,named=!!list?.title&&/^#{2,6}[ \t]/.test(content.slice(list.start));
+    const expanded=!(lists.length>1||named)||(opened[note.id]??[]).includes(index)||retained.includes(index);
+    const remove=(icon:boolean)=>named&&<button data-section-remove type="button" aria-label={`Remove section ${name}`} title="Remove section" disabled={disabled||saveStatus==='Saving…'} onClick={()=>removeSection(index)}>{icon?<Trash2 size={17} aria-hidden="true"/>:'Remove section'}</button>;
+    return <section className="list-section-card list-source-card" key={`${note.id}:${index}`} data-block-row>
+     {(lists.length>1||named)&&<div className="list-source-card-header wiki-row-header">{reorderable?<button type="button" style={{touchAction:'none'}} disabled={locked} aria-label={`Drag section ${name}`} title="Drag to reorder" onPointerDown={event=>startDrag(event,index)} onKeyDown={event=>{if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();reorder(index,index+(event.key==='ArrowUp'?-1:2));}}}><GripVertical size={18} aria-hidden="true"/></button>:<i/>}<span>{name}</span>{expanded?<i/>:remove(true)||<i/>}<button type="button" aria-expanded={expanded} aria-label={`${expanded?'Collapse':'Expand'} ${name}`} onClick={()=>{if(expanded&&retained.includes(index)){setError('Save or cancel your section edits before closing this section.');return;}setError('');setOpened(previous=>{const slots=previous[note.id]??[];return {...previous,[note.id]:expanded?slots.filter(i=>i!==index):[...slots,index]};});}}>{expanded?'Done':'Edit'}</button></div>}
+     <div hidden={!expanded}>{expanded&&<>{reorderable&&<div className="wiki-reorder-controls"><button type="button" aria-label={`Move ${name} up`} disabled={locked||index===0} onClick={()=>reorder(index,index-1)}>↑</button><button type="button" aria-label={`Move ${name} down`} disabled={locked||index===lists.length-1} onClick={()=>reorder(index,index+2)}>↓</button></div>}<PresentedListEditor sectionIndex={index} absent={index>=Math.max(1,lists.length)} onDirty={dirty=>setDraftSlots(previous=>{const slots=previous[note.id]??[];if(slots.includes(index)===dirty)return previous;return {...previous,[note.id]:dirty?[...slots,index]:slots.filter(i=>i!==index)};})} note={note} saveStatus={saveStatus} inline uploadImage={uploadImage} onStylePreview={setPreview} onSave={saveWithFeedback} onDone={()=>setModeTab('list')} footerAction={remove(false)}/></>}</div>
+    </section>;
+   })}</div>:<p>This list is read-only.</p>}
    {!note.deleted&&(newSection?<form aria-label="New section" onSubmit={async e=>{e.preventDefault();const name=newSection.name.trim(),text=newSection.item.trim();if(!name||!text||disabled||saveStatus==='Saving…')return;const style:ListBuilderStyle=mode==='checklist'?'checkboxes':markers==='numbers'?'numbered':markers==='letters'?'lettered':markers==='dashes'?'dash':'bullets';setError('');try{await saveWithFeedback(content+(content.endsWith('\n')?'\n':'\n\n')+`## ${name}\n\n${marker(style,0,0)} ${text}\n`);setSection(null);}catch(e){setError(e instanceof Error?e.message:String(e));}}}>
     <input aria-label="Section name" placeholder="Section name" required autoFocus value={newSection.name} onChange={e=>setSection({...newSection,name:e.target.value})} disabled={saveStatus==='Saving…'}/>
     <input aria-label="First item" placeholder="First item" required value={newSection.item} onChange={e=>setSection({...newSection,item:e.target.value})} disabled={saveStatus==='Saving…'}/>

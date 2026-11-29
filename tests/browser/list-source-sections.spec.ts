@@ -10,6 +10,19 @@ test('Source shows all list sections and saves edits without losing the others',
  await page.locator('#sidebar-journal button[title^="Journal/Shopping"]').click();
  const view=page.getByRole('region',{name:'Shopping list'});await view.getByRole('tab',{name:'Source'}).click();
  const source=view.getByRole('tabpanel',{name:'Source'});
+ const grip=source.getByRole('button',{name:"Drag section Sam's Club",exact:true});
+ await expect(grip).toBeVisible({timeout:2500});
+ await expect(source.getByRole('group',{name:'Dog food',exact:true})).toBeHidden();
+ const handle= (await grip.boundingBox())!;
+ const target=(await source.locator('.list-section-card').nth(1).boundingBox())!;
+ await page.mouse.move(handle.x+handle.width/2,handle.y+handle.height/2);
+ await page.mouse.down();
+ await page.mouse.move(target.x+target.width/2,target.y+target.height*.8,{steps:10});
+ await page.mouse.up();
+ await expect(source.locator('.list-section-card').first()).toContainText('Check prices');
+ await grip.press('ArrowUp');
+ await expect(source.locator('.list-section-card').first()).toContainText("Sam's Club");
+ for(const name of ["Sam's Club",'Check prices','Walmart'])await source.getByRole('button',{name:`Expand ${name}`,exact:true}).click();
  await expect(source.getByRole('group',{name:'Dog food',exact:true})).toBeVisible();
  await expect(source.getByRole('group',{name:'Rice',exact:true})).toBeVisible();
  await expect(source.getByRole('group',{name:'Benadryl',exact:true})).toBeVisible();
@@ -39,6 +52,7 @@ test('Source shows all list sections and saves edits without losing the others',
  await source.getByLabel('Section name').fill('Pharmacy');
  await source.getByLabel('First item').fill('Bandages');
  await source.getByRole('button',{name:'Save section',exact:true}).click();
+ await source.getByRole('button',{name:'Expand Pharmacy',exact:true}).click();
  await expect(source.getByRole('group',{name:'Bandages',exact:true})).toBeVisible();
  await expect(first.getByLabel('List item 1')).toHaveValue('Premium dog food');
  await first.getByRole('button',{name:'Update list'}).click();
