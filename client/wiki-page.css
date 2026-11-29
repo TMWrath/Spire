@@ -5,6 +5,8 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-page h1{font-size:clamp(1.5rem,4vw,2.6rem);font-weight:700;overflow-wrap:anywhere;margin:.2em 0}
 .wiki-page h1 svg,.wiki-page aside h2 svg{vertical-align:middle;margin-right:.4em}
 .wiki-crumb,.wiki-header,.wiki-actions,.wiki-tags{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.wiki-actions{margin-block-start:.75rem;padding-block-end:.75rem}
+.wiki-actions>button{padding:.55rem .85rem}
 .wiki-crumb,.wiki-header{margin-bottom:.8rem}
 /* The document breadcrumb is a header, not a growing navigation pane. */
 .main > .wiki-crumb{flex:none}
