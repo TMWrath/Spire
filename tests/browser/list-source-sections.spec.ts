@@ -28,5 +28,14 @@ test('Source shows all list sections and saves edits without losing the others',
  await expect.poll(async()=>{const s=await(await page.request.get('/api/snapshot')).json();return s.notes.find((n:any)=>n.id===id)?.content;}).toContain('Liquid Benadryl');
  const s=await(await page.request.get('/api/snapshot')).json();const saved=s.notes.find((n:any)=>n.id===id).content;
  expect(saved).toContain('- [ ] Premium dog food');expect(saved).toContain('- [x] Rice');expect(saved).toContain('## Walmart');
+ const remove=source.getByRole('button',{name:'Remove section Pharmacy',exact:true});
+ await expect(remove).toBeVisible({timeout:3000});
+ page.once('dialog',async dialog=>{expect(dialog.message()).toContain('Pharmacy');await dialog.dismiss();});
+ await remove.click();
+ await expect(source.getByRole('group',{name:'Bandages',exact:true})).toBeVisible();
+ page.once('dialog',dialog=>dialog.accept());
+ await remove.click();
+ await expect(source.getByRole('group',{name:'Bandages',exact:true})).toHaveCount(0);
+ await expect.poll(async()=>{const s=await(await page.request.get('/api/snapshot')).json();return s.notes.find((n:any)=>n.id===id)?.content;}).toBe(saved.replace('## Pharmacy\n\n- [ ] Bandages',''));
  await page.reload();
 });
