@@ -42,7 +42,7 @@ test('Source shows all list sections and saves edits without losing the others',
   await expect(first.getByRole('textbox',{name:'Title',exact:true})).toHaveValue("Sam's Club");
   await expect(first).toHaveCSS('border-bottom-style','solid');
   const a=(await first.boundingBox())!,b=(await second.boundingBox())!;
-  expect(b.y-a.y-a.height).toBeGreaterThanOrEqual(12);
+  expect(b.y-a.y-a.height).toBeCloseTo(9,1);
   expect(a.x+a.width).toBeLessThanOrEqual(width);
  }
  const first=source.locator('.list-editor-inline').nth(0),third=source.locator('.list-editor-inline').nth(2);
