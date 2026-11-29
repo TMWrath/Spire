@@ -24,6 +24,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:760px){.editor-tabs{padding:8px}.insert-form{padding:10px}.insert-form label{flex:1 1 100%}}
 
 .sidebar-mobile-head,.sidebar-backdrop{display:none}.sidebar-tabs-desktop{display:block}
+@media(max-width:760px){
+ .sidebar .sidebar-mobile-head{padding-block-end:12px}
+ .sidebar .files-section-rail{padding-block-end:12px;margin-block-end:8px}
+}
 .sidebar[hidden]{display:none!important}
 @media(max-width:760px){
 

@@ -31,13 +31,32 @@ for(const width of [390,673,1280])test(`Trash replaces the footer button at ${wi
  await expect(page.getByRole('heading',{name:'Trash',exact:true})).toHaveCount(0);
 });
 
+for(const width of [390,673])test(`Mobile sidebar row spacing at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:844}); await login(page);
+ await page.getByRole('button',{name:'Toggle folders',exact:true}).click();
+ const sidebar=page.locator('.sidebar');
+ const sections=sidebar.getByRole('group',{name:'Files sections'});
+ const actions=sidebar.getByRole('group',{name:'Files creation actions'});
+ const search=sidebar.getByRole('searchbox',{name:'Search files'});
+ await expect(search).toBeVisible();
+ if(width<761){
+  const general=sidebar.getByRole('tab',{name:'General',exact:true});
+  const files=sections.getByRole('button',{name:'Files',exact:true});
+  const add=actions.getByRole('button',{name:'Add File',exact:true});
+  for(const [row,next] of [[general,files],[files,add],[add,search]]){
+   const a=(await row.boundingBox())!, b=(await next.boundingBox())!;
+   expect(b.y-a.y-a.height).toBeGreaterThanOrEqual(12);
+  }
+ }
+});
+
 for(const width of [390,673,1280])test(`Files sections stay in the sidebar at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:844}); await login(page);
  const sidebar=page.locator('.sidebar');
  if(!await sidebar.isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();
  await sidebar.getByRole('tab',{name:'General',exact:true}).click();
  const actions=sidebar.getByRole('group',{name:'Files creation actions'});
- const search=sidebar.getByRole('textbox',{name:'Search files'});
+ const search=sidebar.getByRole('searchbox',{name:'Search files'});
  await search.fill('no matching file');
  await expect(actions).toBeVisible();
  expect((await actions.boundingBox())!.y).toBeLessThan((await search.boundingBox())!.y);
