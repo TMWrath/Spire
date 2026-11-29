@@ -25,7 +25,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 .sidebar-mobile-head,.sidebar-backdrop{display:none}.sidebar-tabs-desktop{display:block}
 @media(max-width:760px){
- .sidebar .sidebar-mobile-head{padding-block-end:13px}
+ .sidebar .sidebar-mobile-head{position:relative;padding-block-end:13px;border-block-end-color:transparent}
+ .sidebar .sidebar-mobile-head::after{content:"";position:absolute;inset-inline:0;bottom:4.5px;height:1px;background:var(--line,#333);pointer-events:none}
  .sidebar .files-section-rail{padding-block-end:8px;margin-block-end:6px}
  .sidebar .files-action-rows>.files-section-rail{padding-block-end:.5px;margin-block-end:1px}
 }

@@ -43,7 +43,14 @@ for(const width of [390,673])test(`Mobile sidebar row spacing at ${width}px`,asy
   const general=sidebar.getByRole('tab',{name:'General',exact:true});
   const files=sections.getByRole('button',{name:'Files',exact:true});
   const add=actions.getByRole('button',{name:'Add File',exact:true});
-  for(const [row,next] of [[general,files],[files,add],[add,search]]){
+   const line=await sidebar.locator('.sidebar-mobile-head').evaluate(el=>{
+    const base=getComputedStyle(el), divider=getComputedStyle(el,'::after');
+    return {y:el.getBoundingClientRect().bottom-parseFloat(base.borderBottomWidth)-parseFloat(divider.bottom)-parseFloat(divider.height)/2,color:divider.backgroundColor};
+   });
+   const top=(await general.boundingBox())!, bottom=(await files.boundingBox())!;
+   expect(line.color).not.toBe('rgba(0, 0, 0, 0)');
+   expect(line.y).toBeCloseTo((top.y+top.height+bottom.y)/2,0);
+   for(const [row,next] of [[general,files],[files,add],[add,search]]){
    const a=(await row.boundingBox())!, b=(await next.boundingBox())!;
    expect.soft(b.y-a.y-a.height, `gap after ${await row.innerText()}`).toBeCloseTo(16,0);
   }
