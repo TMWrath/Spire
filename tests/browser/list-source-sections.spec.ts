@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {test,expect} from './fixtures';
 test('Source shows all list sections and saves edits without losing the others',async({page,baseURL})=>{
  const headers={origin:baseURL!};const setup=await page.request.post('/api/setup',{headers,data:{reliquary:'Test',username:'reader',password:'disposable-test-password'}});const csrf=(await setup.json()).csrf;
- const id=randomUUID(),path='Journal/Shopping.md';const content="<!-- spire:presentation list -->\n# Shopping\n\n## Sam's Club\n\n- [ ] Dog food\n\n## Check prices\n\n- [x] Rice\n\n## Walmart\n\n- [ ] Benadryl\n";
+ const id=randomUUID(),path='Journal/Shopping.md';const content="<!-- spire:presentation list -->\n# Shopping\n\n## Sam's Club\n\n- [ ] Dog food\n\n## Check prices\n\n- [x] Rice\n\n## Walmart\n\n- [ ] Benadryl\n\n<!-- spire:list-options checklist 0 0 -->\n";
  expect((await page.request.post('/api/mutate',{headers:{...headers,'X-CSRF-Token':csrf},data:{id,op:randomUUID(),base:0,path,content,deleted:false}})).ok()).toBeTruthy();
  await page.setViewportSize({width:390,height:900});await page.goto('/');
  if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();
@@ -52,6 +52,7 @@ test('Source shows all list sections and saves edits without losing the others',
  await source.getByLabel('Section name').fill('Pharmacy');
  await source.getByLabel('First item').fill('Bandages');
  await source.getByRole('button',{name:'Save section',exact:true}).click();
+ await expect(source.getByRole('button',{name:'Drag section Pharmacy',exact:true})).toBeVisible({timeout:2500});
  await source.getByRole('button',{name:'Expand Pharmacy',exact:true}).click();
  await expect(source.getByRole('group',{name:'Bandages',exact:true})).toBeVisible();
  await expect(first.getByLabel('List item 1')).toHaveValue('Premium dog food');

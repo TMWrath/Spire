@@ -37,7 +37,8 @@ export function ListView({note,onSave,uploadImage,onIndex,embeddedTitle,readOnly
  const saveWithFeedback=async(content:string)=>{setSaveStatus('Saving…');try{await onSave(content);setSaveStatus('Saved');}catch(e){setSaveStatus(e instanceof Error?e.message:'Save failed');throw e;}};
  const save=async(next:string|(()=>Promise<string>),added=false)=>{setBusy(true);setError('');try{await saveWithFeedback(typeof next==='string'?next:await next());if(added)setItem('');}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
  const [opened,setOpened]=useState<Record<string,number[]>>({});
- const reorderable=lists.length>1&&lists.every((list,i)=>/^#{2,6}[ \t]/.test(content.slice(list.start))&&(i===0||/^\s+$/.test(content.slice(lists[i-1].end,list.start))));
+ // Adding a section can leave document-wide settings between two lists. Keep those lines in place when swapping section bodies.
+ const reorderable=lists.length>1&&lists.every((list,i)=>/^#{2,6}[ \t]/.test(content.slice(list.start))&&(i===0||content.slice(lists[i-1].end,list.start).replace(settingsLine,'').replace(listTagLine,'').trim()===''));
  const locked=disabled||saveStatus==='Saving…'||retained.length>0;
  const latest=React.useRef({content,locked});latest.current={content,locked};
  const reorder=(from:number,slot:number)=>{
