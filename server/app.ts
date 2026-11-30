@@ -12,6 +12,7 @@ import { rateLimit } from 'express-rate-limit';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import path from 'node:path';
 import { z } from 'zod';
+import {filePresence} from './file-presence.ts';
 import {liveRoom} from './live-room.ts';
 import { Store, HttpError, atomic } from './store.ts';
 import { unpack, exportVault } from './archive.ts';
@@ -35,6 +36,8 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
  type Grant={id:string;file:string;name:string;role:'view'|'edit';digest:string;expires:number};
  const grants=()=>store.load('collaborators.json') as Grant[]|undefined??[];
  const saveGrants=(list:Grant[])=>atomic(store.file('collaborators.json'),JSON.stringify(list));
+ const presence=filePresence();
+ app.post('/api/collaborator/presence',(req,res)=>{const h=req.headers.authorization??'';const g=h.startsWith('Bearer ')?grants().find(g=>g.digest===hash(h.slice(7))&&g.expires>Date.now()):undefined;if(!g||!store.state.notes[g.file]||store.state.notes[g.file].deleted)throw new HttpError(403,'File unavailable');res.json(presence(g.file,g.id,g.name,req.body));});
  app.all('/api/collaborator/file',(req,res)=>{const header=req.headers.authorization??'';const grant=header.startsWith('Bearer ')?grants().find(g=>g.digest===hash(header.slice(7))&&g.expires>Date.now()):undefined;
  if(!grant)throw new HttpError(401,'Collaborator sign-in required');if(req.method!=='GET'&&(req.method!=='POST'||grant.role!=='edit'))throw new HttpError(403,'Editing not permitted');res.json({...liveRoom(store,grant.file,req.method==='POST'?req.body:undefined,'collaborator:'+grant.name+':'+grant.id),id:grant.file,role:grant.role,principal:grant.id});});
  app.get('/api/health',(_req,res)=>res.json({ok:!store.poisoned}));
@@ -123,6 +126,7 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
   const timer=setInterval(()=>{if(check())clearInterval(timer);},250);
   res.once('close',()=>clearInterval(timer));
  });
+ app.post('/api/live/files/:id/presence',(req,res)=>{const id=String(req.params.id),n=store.state.notes[id];if(!n||n.deleted)throw new HttpError(404,'File unavailable');res.json(presence(id,'owner',auth.owner!.username,req.body));});
  app.get('/api/live/files/:id/grants',(req,res)=>res.json(grants().filter(g=>g.file===req.params.id).map(({digest,...g})=>g)));
  app.post('/api/live/files/:id/grants',(req,res)=>{const file=z.string().uuid().parse(req.params.id);if(!store.state.notes[file]||store.state.notes[file].deleted)throw new HttpError(404,'File unavailable');const {name,role}=z.object({name:z.string().trim().min(1).max(64),role:z.enum(['view','edit'])}).parse(req.body);const token=randomBytes(32).toString('hex');saveGrants([...grants(),{id:randomUUID(),file,name,role,digest:hash(token),expires:Date.now()+30*86400000}]);res.status(201).json({token});});
  app.delete('/api/live/files/:id/grants/:grant',(req,res)=>{saveGrants(grants().filter(g=>g.file!==req.params.id||g.id!==req.params.grant));res.json({ok:true});});
