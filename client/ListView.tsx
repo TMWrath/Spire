@@ -50,8 +50,8 @@ export function ListView({shareAction,note,onSave,uploadImage,onIndex,embeddedTi
  };
  const startDrag=useBlockDrag(()=>lists.map((_,i)=>i),i=>i+1,reorder);
  const removeSection=(index:number)=>{if(retained.length){setError('Save or cancel your section edits before removing a section.');return;}const section=lists[index];if(window.confirm(`Remove “${section.title}” and all its items?`)){setOpened(previous=>({...previous,[note.id]:(previous[note.id]??[]).filter(i=>i!==index).map(i=>i>index?i-1:i)}));void save(content.slice(0,section.start)+content.slice(section.end));}};
- return <section className="interactive-list" aria-label={`${title} list`}>
-  {onIndex&&<FileBreadcrumb action={shareAction} index="List" title={title??note.path} onIndex={onIndex}/>}
+ return <>{onIndex&&<FileBreadcrumb action={shareAction} index="List" title={title??note.path} onIndex={onIndex}/>}
+  <section className="interactive-list" aria-label={`${title} list`}>
   {!readOnly&&<FileHeading className="presented-list-header" title={embeddedTitle===undefined?title:undefined}><div className="presented-list-tabs" role="tablist" aria-label="List view">{(['list','source'] as const).map((tab,index)=><button key={tab} id={`${id}-tab-${tab}`} role="tab" type="button" aria-selected={modeTab===tab} aria-controls={`${id}-panel-${tab}`} tabIndex={modeTab===tab?0:-1} onClick={()=>setModeTab(tab)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?'list':event.key==='End'?'source':index===0?'source':'list';setModeTab(next);event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[id="${id}-tab-${next}"]`)?.focus();}}>{tab==='list'?'List':'Source'}</button>)}</div></FileHeading>}
   {!readOnly&&<div role="tabpanel" id={`${id}-panel-source`} aria-labelledby={`${id}-tab-source`} hidden={modeTab!=='source'}>
    {!note.deleted?<div className="list-item-stack">{Array.from({length:Math.max(1,lists.length,...retained.map(i=>i+1))},(_,index)=>{
@@ -97,5 +97,5 @@ export function ListView({shareAction,note,onSave,uploadImage,onIndex,embeddedTi
   })}</Items></section>;})}
   {!lists.length&&<p className="muted">No items yet.</p>}
   </div>
- </section>;
+ </section></>;
 }
