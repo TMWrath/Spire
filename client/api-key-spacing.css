@@ -1,0 +1,9 @@
+.settings .account-api-keys {display:grid;gap:16px;padding-block:16px;min-width:0}
+.settings .account-api-keys > *, .settings .account-api-keys form > * {margin:0;min-width:0}
+.settings .account-api-keys form {display:grid;gap:16px}
+.settings .account-api-keys form > label,.settings .account-api-keys form > div,.settings .account-api-keys > label {display:grid;gap:6px}
+.settings .account-api-keys form > label input {margin:0}
+.settings .account-api-keys form > button {justify-self:start}
+.settings .account-api-keys details.key-scope {padding:0;border:0}
+.settings .account-api-keys details[open] > div {margin-block:8px}
+.settings .account-api-keys > p {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;overflow-wrap:anywhere}
