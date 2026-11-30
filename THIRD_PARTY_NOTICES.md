@@ -13550,3 +13550,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Collaborative text editing
+
+Credit to the Yjs, lib0 and isomorphic.js authors and contributors. Each package is MIT licensed. The exact upstream copyright and permission notices are distributed in [`public/licenses/collaboration`](public/licenses/collaboration/).

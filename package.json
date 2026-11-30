@@ -48,6 +48,7 @@
     "sanitize-html": "^2.18.1",
     "tsx": "^4.20.0",
     "yaml": "^2.8.1",
+    "yjs": "13.6.27",
     "zod": "^4.1.0"
   },
   "devDependencies": {

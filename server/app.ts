@@ -102,6 +102,21 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
  app.post('/api/folders/move',(req,res)=>{const body=z.object({path:safePath,destination:safePath}).parse(req.body);res.json(store.moveFolder(body.path,body.destination,res.locals.device.id));});
  app.delete('/api/folders',(req,res)=>{const body=z.discriminatedUnion('mode',[z.object({path:safePath,mode:z.literal('empty')}),z.object({path:safePath,mode:z.literal('trash')}),z.object({path:safePath,mode:z.literal('reassign'),destination:safePath})]).parse(req.body);res.json(store.deleteFolder(body.path,body.mode==='empty'?{mode:'empty'}:body.mode==='trash'?{mode:'trash'}:{mode:'reassign',destination:body.destination},res.locals.device.id));});
  app.post('/api/folders/rename',(req,res)=>{const body=z.object({path:safePath,name:safePath}).parse(req.body);res.json(store.moveFolder(body.path,body.path.split('/').slice(0,-1).join('/'),res.locals.device.id,body.name));});
+ // Owner workspace notification only: no document contents or paths on this channel.
+ app.get('/api/live/sequence',(req,res)=>{
+  const after=z.coerce.number().int().nonnegative().parse(req.query.after);
+  res.set('Cache-Control','no-store');
+  const key=hash(req.cookies.spire_session),deadline=Date.now()+15000;
+  const check=()=>{
+   const current=auth.sessions[key];
+   if(!current||current.expires<Date.now()){res.status(401).end();return true;}
+   if(store.state.seq!==after||Date.now()>=deadline){res.json({seq:store.state.seq});return true;}
+   return false;
+  };
+  if(check())return;
+  const timer=setInterval(()=>{if(check())clearInterval(timer);},250);
+  res.once('close',()=>clearInterval(timer));
+ });
  app.get('/api/events',(req,res)=>{const after=z.coerce.number().int().nonnegative().parse(req.query.after??0);res.json(store.state.events.filter(e=>e.seq>after));});
  app.get('/api/search',(req,res)=>{const q=z.string().max(300).parse(req.query.q??'').toLowerCase();res.json(Object.values(store.state.notes).filter(n=>!n.deleted&&q.trim().split(/\s+/).every(term=>(n.path+'\n'+n.content).toLowerCase().includes(term))).map(n=>({id:n.id,path:n.path})));});
 

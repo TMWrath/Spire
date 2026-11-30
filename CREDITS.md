@@ -64,3 +64,7 @@ The provided container build uses these third-party runtime components:
 ## License information
 
 Spire itself is licensed under the [Apache License 2.0](LICENSE). Third-party names and trademarks belong to their respective owners. This credits file is a readable project index; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) contains the corresponding distribution notices and license texts.
+
+## Collaborative text editing
+
+Credit to the Yjs, lib0 and isomorphic.js authors and contributors. Each package is MIT licensed. The exact upstream copyright and permission notices are distributed in [`public/licenses/collaboration`](public/licenses/collaboration/).
