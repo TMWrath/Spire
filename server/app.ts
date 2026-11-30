@@ -74,6 +74,11 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
  app.get('/api/account/key-folders',(_req,res)=>res.json(folderOptions()));
  app.post('/api/account/keys',(req,res)=>{const spec=z.object({name:z.string().trim().min(1).max(64),folder:z.string().trim().min(1).max(255).optional(),folders:z.array(z.string().min(1).max(255)).max(1024).optional(),all:z.boolean().optional(),role:z.enum(['read','edit'])}).strict().parse(req.body);const chosen=spec.folders??(spec.folder?[spec.folder]:[]);const available=new Set(folderOptions());if((spec.folder&&spec.folders)||(spec.all?chosen.length>0:!chosen.length||chosen.some(f=>!available.has(f))))throw new HttpError(400,'Choose an existing folder containing files');const token='spire_'+randomBytes(32).toString('hex');saveKeys([...keys(),{...spec,id:randomUUID(),owner:auth.owner!.id,digest:hash(token)}]);res.status(201).json({token});});
  app.delete('/api/account/keys/:id',(req,res)=>{saveKeys(keys().filter(k=>k.owner!==auth.owner!.id||k.id!==req.params.id));res.json({ok:true});});
+ app.post('/api/profile/username',rateLimit({windowMs:15*60*1000,limit:10,keyGenerator:()=> 'owner'}),(req,res)=>{
+  const {username,current}=credentials.pick({username:true}).extend({current:password}).strict().parse(req.body);
+  if(!matches(current,auth.owner!))throw new HttpError(403,'Current password is incorrect.');
+  const updated={...auth,owner:{...auth.owner!,username}};atomic(store.file('auth.json'),JSON.stringify(updated));auth=updated;res.json({username});
+ });
  app.get('/api/me',(_req,res)=>res.json(identity(res)));
  app.get('/api/reliquary',(_req,res)=>res.json(store.location()));
  app.post('/api/reliquary/migrate',(req,res)=>res.json(store.moveReliquary(z.object({name:z.string().trim().min(1).max(100)}).parse(req.body).name)));
