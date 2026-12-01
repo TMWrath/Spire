@@ -24,7 +24,7 @@ export function splitColumns(value:string){const i=value.indexOf(splitMark);retu
 export function ImageCredit({text}:{text:string}){return <figcaption>{text.split(/(https?:\/\/[^\s<>]+)/ig).map((s,i)=>/^https?:\/\//i.test(s)?<a key={i} href={s}>{s}</a>:s)}</figcaption>;}
 export function imageParts(value:string){const [image,...rest]=value.replace(/(?:\r?\n)+$/, '').split(/\r?\n/);return {image,caption:unescapeText(rest.join('\n').replace(/^\r?\n/,''))};}
 const tableBody=(rows:string[][])=>[rows[0],rows[0].map(()=> '---'),...rows.slice(1)].map((row,i)=>`| ${row.map(i===1?cell=>cell:escapeText).join(' | ')} |`).join('\n')+'\n\n';
-const infoBody=(rows:string[][])=>tableBody([['Label','Value'],...rows]);
+const infoBody=(rows:string[][])=>[ ['Label','Value'],['---','---'],...rows ].map((row,i)=>`| ${row.map(cell=>i===1?cell:escapeText(cell).replaceAll(' ','&#32;')).join(' | ')} |`).join('\n')+'\n\n';
 const infoRows=(value:string)=>value.trim().split('\n').slice(2).filter(line=>line.startsWith('|')).map(line=>line.split('|').slice(1,3).map(cell=>unescapeText(cell.trim())));
 const fieldName=(label:string)=>label.trim().toLowerCase().replace(/\s+/g,' ');
 const isBirthday=(label:string)=>['born','birthday','birth date','date of birth','dob'].includes(fieldName(label));
