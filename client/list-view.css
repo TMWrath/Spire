@@ -36,7 +36,11 @@
 .list-editor-inline :is(.list-dialog-body,.list-dialog-footer,.list-item-stack,.list-item-row,fieldset,input,select,img){box-sizing:border-box;min-width:0;max-width:100%}
 .list-editor-inline .list-style-grid{display:flex;flex-wrap:nowrap;gap:.5rem;overflow-x:auto;overscroll-behavior-x:contain}
 .list-editor-inline .list-style-grid button{min-width:0;max-width:100%;gap:.35rem}
-.list-editor-inline .list-style-preview{box-sizing:border-box}
+.list-editor-inline .list-style-preview{box-sizing:border-box;grid-template-rows:repeat(3,minmax(0,1fr));row-gap:3px}
+.list-editor-inline .list-style-preview>span{min-height:0;min-width:0;line-height:1}
+.list-editor-inline .list-style-preview b{font-size:12px;line-height:1;flex:none}
+.list-editor-inline .list-style-grid button{height:auto;align-self:flex-start}
+.list-editor-inline .list-style-grid button>span:last-child{line-height:1.25}
 .list-editor-inline .list-dialog-footer,.list-editor-inline .list-item-options{flex-wrap:wrap}
 @container (max-width: 26rem){
  .list-editor-inline .list-style-preview,.list-editor-inline .list-style-grid button.selected .list-style-preview{height:60px;padding:7px}
