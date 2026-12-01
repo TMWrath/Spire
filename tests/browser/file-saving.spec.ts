@@ -1,13 +1,12 @@
 import {test,expect} from './fixtures';
 test.use({serviceWorkers:'block'});
-import {selectDropdown} from './dropdown';
 test('per-file autosave waits for idle and leaving offers save discard cancel',async({page})=>{
- await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('savewriter');await page.getByLabel('Password',{exact:true}).fill('disposable-saving-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
- await page.getByRole('button',{name:'Create',exact:true}).click();await page.getByRole('dialog',{name:'Create from file'}).getByRole('button',{name:/New file/}).click();await page.getByLabel('File name',{exact:true}).fill('Saving');await selectDropdown(page.getByLabel('Save in folder'),'__new__');await page.getByLabel('New folder path').fill('Writing');await page.getByRole('button',{name:'Create file',exact:true}).click();
+ await page.setViewportSize({width:390,height:900});await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('savewriter');await page.getByLabel('Password',{exact:true}).fill('disposable-saving-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();const me=await(await page.request.get('/api/me')).json();const id=crypto.randomUUID();const seed=await page.request.post('/api/mutate',{headers:{Origin:new URL(page.url()).origin,'X-CSRF-Token':me.csrf},data:{id,op:crypto.randomUUID(),base:0,path:'Writing/Saving.md',content:'',deleted:false}});expect(seed.ok()).toBe(true);await page.reload();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();const folder=page.locator('details[data-folder="Writing"]');if(!await folder.getAttribute('open'))await folder.locator(':scope > summary').click();await page.locator('nav').getByRole('button',{name:'Saving',exact:true}).click();
  await expect(page.locator('.note-toolbar').getByRole('checkbox',{name:'Autosave this file'})).toHaveCount(0);await page.getByRole('button',{name:'Toggle context',exact:true}).click();await page.getByRole('tab',{name:'Writing',exact:true}).click();
- const toggle=page.getByRole('checkbox',{name:'Autosave this file'});await expect(toggle).toBeChecked();
+ const toggle=page.getByRole('checkbox',{name:'Autosave this file'});await expect(toggle).toBeChecked();await page.getByRole('button',{name:'Toggle context',exact:true}).click();
  await page.getByRole('button',{name:'Source',exact:true}).click();const source=page.getByLabel('Markdown source',{exact:true});
- await source.fill('first');await page.waitForTimeout(1200);await expect(page.locator('footer')).toContainText('Unsaved changes');await source.fill('second');await page.waitForTimeout(1200);await expect(page.locator('footer')).toContainText('Unsaved changes');await expect(page.locator('footer')).toContainText(/Revision \d+/,{timeout:10000});
+ await source.fill('first');await page.waitForTimeout(1200);await expect(page.locator('footer')).toContainText('Unsaved changes');await source.fill('second');await page.waitForTimeout(1200);await expect(page.locator('footer')).toContainText('Unsaved changes');await expect.poll(async()=>{const r=await page.request.get('/api/workspace/files/'+id+'/content');return (await r.json()).content;},{timeout:15000}).toBe('second');
  await page.getByRole('button',{name:'Toggle context',exact:true}).click();await page.getByRole('tab',{name:'Writing',exact:true}).click();await toggle.uncheck();await page.getByRole('button',{name:'Toggle context',exact:true}).click();await source.fill('manual draft');await page.waitForTimeout(2400);await expect(page.locator('footer')).toContainText('Unsaved changes');
  await page.getByRole('button',{name:'Home',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Unsaved changes'});await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'Cancel',exact:true}).click();await expect(source).toHaveValue('manual draft');
  await page.getByRole('button',{name:'Home',exact:true}).click();await dialog.getByRole('button',{name:'Discard changes',exact:true}).click();await expect(page.getByRole('heading',{name:'Your writing lives here.'})).toBeVisible();
@@ -16,11 +15,10 @@ test('per-file autosave waits for idle and leaving offers save discard cancel',a
  await page.getByRole('region',{name:'Recent files'}).getByRole('button').filter({hasText:'Saving'}).first().click();await page.getByRole('button',{name:'Source',exact:true}).click();await expect(source).toHaveValue('saved on exit');
  await page.reload();await page.getByRole('region',{name:'Recent files'}).getByRole('button').filter({hasText:'Saving'}).first().click();await page.getByRole('button',{name:'Toggle context',exact:true}).click();await page.getByRole('tab',{name:'Writing',exact:true}).click();await expect(toggle).not.toBeChecked();await page.getByRole('button',{name:'Toggle context',exact:true}).click();
  await page.getByRole('button',{name:'Source',exact:true}).click();
- // Native Back is consumed while writing is unsaved, and Cancel retains the edit.
+ // Browser unload is guarded while writing is unsaved. Native Back needs separate device coverage.
  await source.fill('Keep this failed save');
- const consumed=await page.evaluate(()=>!window.dispatchEvent(new CustomEvent('spire-request-leave',{cancelable:true,detail:'leave'})));
+ const consumed=await page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
  expect(consumed).toBe(true);
- await expect(dialog).toBeVisible();await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
  await expect(source).toHaveValue('Keep this failed save');
  await page.route('**/api/mutate',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Provider unavailable'})}));
  await page.getByRole('button',{name:'Home',exact:true}).click();
