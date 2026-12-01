@@ -1,0 +1,11 @@
+import {test,expect} from './fixtures';
+test.use({serviceWorkers:'block'});
+test('Wiki retains a newer edit while a save is acknowledged',async({page,baseURL})=>{
+ const headers={origin:baseURL!};await page.request.post('/api/setup',{headers,data:{reliquary:'Test',username:'writer',password:'disposable-test-password'}});await page.goto('/');
+ await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ const tabs=page.locator('.sidebar-scroll').getByRole('tablist',{name:'Workspace sections'});await tabs.getByRole('tab',{name:'General',exact:true}).click();await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
+ const personal=page.getByRole('tabpanel',{name:'Wiki',exact:true});await page.getByRole('group',{name:'Files creation actions'}).getByRole('button',{name:'Add Wiki',exact:true}).click();await personal.getByRole('textbox',{name:'New name'}).fill('Trial');await personal.getByRole('textbox',{name:'New name'}).press('Enter');await personal.getByRole('button',{name:'Trial',exact:true}).locator('svg').click();
+ const view=page.getByRole('region',{name:'Wiki page',exact:true});await view.getByRole('tab',{name:'Source',exact:true}).click();await view.getByRole('button',{name:'Expand Overview',exact:true}).click();const editor=view.getByRole('textbox',{name:'Overview Markdown'});await editor.fill('First edit');
+ let entered!:()=>void,release!:()=>void;const started=new Promise<void>(r=>entered=r),gate=new Promise<void>(r=>release=r);const bases:number[]=[];let id='';await page.route('**/api/mutate',async route=>{const body=route.request().postDataJSON();id=body.id;bases.push(body.base);if(bases.length===1){entered();await gate;}await route.continue();});
+ await view.getByRole('button',{name:'Save page',exact:true}).click();await started;await editor.fill('Second edit');release();await expect(view.getByRole('button',{name:'Save page',exact:true})).toBeEnabled();await view.getByRole('button',{name:'Save page',exact:true}).click();await expect.poll(async()=>{const response=await page.request.get('/api/workspace/files/'+id+'/content');return (await response.json()).content;}).toContain('Second edit');expect(bases).toHaveLength(2);expect(bases[1]).toBe(bases[0]+1);
+});

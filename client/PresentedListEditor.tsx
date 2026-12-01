@@ -13,7 +13,7 @@ export const ratingTag=/ <!-- spire:list-rating (none|[1-5](?:\.5)?|0\.5) -->$/;
 export const metadata=/((?: <!-- spire:list-(?:hero|rating|labels) [^<>]+ -->)+)$/;
 export function PresentedListEditor({note,inline,saveStatus,onCancel,onSave,onStylePreview,onDone,uploadImage,sectionIndex=0,absent=false,onDirty,footerAction}:{footerAction?:React.ReactNode;absent?:boolean;onDirty?:(dirty:boolean)=>void;note:Note;uploadImage:(file:File)=>Promise<string>;inline?:boolean;saveStatus?:string;onCancel?:()=>void;onDone?:()=>void;onStylePreview?:(style:ListBuilderStyle|null)=>void;onSave:(content:string)=>Promise<void>;sectionIndex?:number}){
  const [source,setSource]=useState(note.content),[generation,reset]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const dirty=useRef(false);
+ const dirty=useRef(false),editVersion=useRef(0);
  const markDirty=(value:boolean)=>{if(dirty.current!==value){dirty.current=value;onDirty?.(value);}};
  const {stored,list}=useMemo(()=>({stored:settingsLine.exec(source),list:documentLists(source)[sectionIndex]}),[source,sectionIndex]);
  const [heroes,setHeroes]=useState(stored?.[2]==='1'),[ratings,setRatings]=useState(stored?.[3]==='1');
@@ -26,12 +26,12 @@ export function PresentedListEditor({note,inline,saveStatus,onCancel,onSave,onSt
  useEffect(()=>{if(!dirty.current&&source!==note.content){setSource(note.content);setLabels(decodeListTags(listTagLine.exec(note.content)?.[1]));const settings=settingsLine.exec(note.content);setHeroes(settings?.[2]==='1');setRatings(settings?.[3]==='1');reset(n=>n+1);}},[note.content,source]);
  const cancel=()=>{if(busy)return;markDirty(false);onStylePreview?.(null);if(onCancel)onCancel();else{setSource(note.content);setLabels(decodeListTags(listTagLine.exec(note.content)?.[1]));const current=settingsLine.exec(note.content);setHeroes(current?.[2]==='1');setRatings(current?.[3]==='1');setError('');reset(n=>n+1);onDone?.();}};
  if(absent&&!dirty.current)return null;
- return <div style={{display:'contents'}} onChangeCapture={()=>markDirty(true)} onClickCapture={e=>{if(!(e.target instanceof Element&&e.target.closest('[data-section-remove]')))markDirty(true);}}><ListDialog footerAction={footerAction} key={generation} inline={inline} saveStatus={saveStatus} busy={busy||saveStatus==='Saving…'} error={error} initialItems={[]} initial={initial} onStylePreview={onStylePreview} onCancel={cancel} renderItemOptions={(item,index,update)=><ItemOptions key={item.id} text={item.text.trim()||`Item ${index+1}`} metadata={item.metadata??''} update={update} heroes={heroes} ratings={ratings} busy={busy} upload={async file=>{setBusy(true);setError('');try{return await uploadImage(file);}catch(e){setError(e instanceof Error?e.message:String(e));return null;}finally{setBusy(false);}}}/>} extra={<><ListTagEditor label="List tags" values={labels} disabled={busy} readOnly={false} onChange={setLabels}/><fieldset className="page-layout-settings list-context-options" aria-label="Item display"><label><span>Item hero images</span><input type="checkbox" role="switch" checked={heroes} onChange={e=>setHeroes(e.target.checked)}/></label><label><span>Item ratings</span><input type="checkbox" role="switch" checked={ratings} onChange={e=>setRatings(e.target.checked)}/></label></fieldset></>} onDraft={async(title,kind,items)=>{
+ return <div style={{display:'contents'}} onChangeCapture={()=>{editVersion.current++;markDirty(true);}} onClickCapture={e=>{if(!(e.target instanceof Element&&e.target.closest('[data-section-remove]'))){editVersion.current++;markDirty(true);}}}><ListDialog footerAction={footerAction} key={generation} inline={inline} saveStatus={saveStatus} busy={busy||saveStatus==='Saving…'} error={error} initialItems={[]} initial={initial} onStylePreview={onStylePreview} onCancel={cancel} renderItemOptions={(item,index,update)=><ItemOptions key={item.id} text={item.text.trim()||`Item ${index+1}`} metadata={item.metadata??''} update={update} heroes={heroes} ratings={ratings} busy={busy} upload={async file=>{setBusy(true);setError('');try{return await uploadImage(file);}catch(e){setError(e instanceof Error?e.message:String(e));return null;}finally{setBusy(false);}}}/>} extra={<><ListTagEditor label="List tags" values={labels} disabled={busy} readOnly={false} onChange={setLabels}/><fieldset className="page-layout-settings list-context-options" aria-label="Item display"><label><span>Item hero images</span><input type="checkbox" role="switch" checked={heroes} onChange={e=>setHeroes(e.target.checked)}/></label><label><span>Item ratings</span><input type="checkbox" role="switch" checked={ratings} onChange={e=>setRatings(e.target.checked)}/></label></fieldset></>} onDraft={async(title,kind,items)=>{
   if(busy||saveStatus==='Saving…')return;
   const current=note.content, oldLists=documentLists(source), currentLists=documentLists(current), target=currentLists[sectionIndex];
   const oldSection=list&&source.slice(list.start,list.end), currentSection=target&&current.slice(target.start,target.end);
   if(current!==source&&(oldLists.length>currentLists.length||(!list&&oldLists.length!==currentLists.length)||oldSection!==currentSection||oldLists.some((entry,i)=>i!==sectionIndex&&entry.title!==currentLists[i]?.title))){setError('This section changed while editing. Your draft is retained; cancel and reopen to load the latest items.');return;}
-  setBusy(true);setError('');
+  const saveVersion=editVersion.current;setBusy(true);setError('');
   try{
    const originalHeading=list&&/^(#{1,6})\s/.exec(source.slice(list.start,list.end))?.[1];
    const counts:number[]=[];
@@ -48,7 +48,7 @@ export function PresentedListEditor({note,inline,saveStatus,onCancel,onSave,onSt
    const changedLabels=JSON.stringify(labels)!==JSON.stringify(baseLabels);
    if(changedLabels&&JSON.stringify(currentLabels)!==JSON.stringify(baseLabels)&&JSON.stringify(currentLabels)!==JSON.stringify(labels))throw new Error('List tags changed elsewhere. Your draft is retained.');
    const updated=changedLabels?setListLabels(next,labels):next;
-   await onSave(updated);markDirty(false);onStylePreview?.(null);setSource(updated);if(onCancel)onCancel();else reset(n=>n+1);
+   await onSave(updated);setSource(updated);if(editVersion.current===saveVersion){markDirty(false);onStylePreview?.(null);if(onCancel)onCancel();else reset(n=>n+1);}
   }catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
  }}/></div>;
 }
