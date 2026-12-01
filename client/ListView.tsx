@@ -88,10 +88,10 @@ export function ListView({shareAction,note,onSave,uploadImage,onIndex,embeddedTi
    const replace=(updated:string)=>content.slice(0,offset)+updated+cr+content.slice(offset+raw.length);
    const labels=itemLabels(pieces);
    if(activeFilter&&!labels.some(t=>t.toLowerCase()===activeFilter))return null;
-   return <li key={j} style={{marginInlineStart:`${Math.min(entry.depth,6)}rem`}}>
+   return <li className="spire-list-card" key={j} style={{marginInlineStart:`${Math.min(entry.depth,6)}rem`}}>
     {heroes&&hero&&<img className="list-item-hero" alt="" loading="lazy" src={attachmentUrl(hero[1])} style={{objectPosition:`${x}% ${y}%`}}/>}
     {displayMode==='checklist'?<label><input type="checkbox" checked={check?.[2].toLowerCase()==='x'} disabled={disabled||preview!==null} onChange={e=>{const mark=e.target.checked?'x':' ';const updated=check?line.slice(0,check[1].length)+mark+line.slice(check[1].length+1):line.replace(/^(\s*)(?:[-*+]|\d+[.)]|[a-z][.)])([ \t]+)/i,`$1- [${mark}]$2`);void save(replace(updated));}}/><span>{text}</span></label>:<span>{text}</span>}
-    <ListTagEditor label={`Tags for ${text}`} values={labels} disabled readOnly onChange={()=>{}}/>
+    <small className="spire-card-caption">{title?.toLowerCase()==='anime'?'Anime series':title}</small><ListTagEditor label={`Tags for ${text}`} values={labels} disabled readOnly onChange={()=>{}}/>
     {ratings&&rating&&rating!=='none'&&<span className="list-item-rating">Rating: {rating} / 5</span>}
    </li>;
   })}</Items></section>;})}
