@@ -14,6 +14,7 @@ test('compact themed section picker leaves room for entry and adds to the chosen
  await expect(picker).toHaveAttribute('aria-haspopup','listbox');
  const widths=await form.evaluate(el=>{const p=el.querySelector('.themed-select')!.getBoundingClientRect(),i=el.querySelector('input')!.getBoundingClientRect();return {picker:p.width,input:i.width};});
  expect(widths.input).toBeGreaterThan(widths.picker);
- await picker.click();await page.getByRole('option',{name:'First',exact:true}).click();await input.fill('New item');await form.getByRole('button',{name:'Add item'}).click();
+ await expect(form.locator('.list-add-field')).toContainText('A very long section name');
+ await picker.click();await page.getByRole('option',{name:'First',exact:true}).click();await input.fill('New item');await expect(picker).toHaveCount(0);await input.clear();await expect(picker).toBeVisible();await expect(picker).toHaveText('First');await input.fill('New item');await form.getByRole('button',{name:'Add item'}).click();
  await expect(page.locator('.interactive-list section').filter({has:page.getByRole('heading',{name:'First',exact:true})})).toContainText('New item');
 });
