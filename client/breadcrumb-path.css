@@ -1,0 +1,4 @@
+.note-crumb-row>.wiki-crumb:has(.breadcrumb-path){flex-wrap:nowrap;min-width:0;overflow:hidden}
+.note-crumb-row .breadcrumb-path{flex:1 1 auto;width:0;min-width:0;background:transparent;border:0;border-radius:0;color:inherit;padding:0;font:inherit;text-overflow:ellipsis}
+.note-crumb-row .breadcrumb-path:focus{outline:1px solid currentColor;outline-offset:2px;text-overflow:clip}
+.main>.editor-tabs.file-editor-controls{flex:none;max-width:100%;min-width:0;flex-wrap:nowrap;overflow-x:auto}
