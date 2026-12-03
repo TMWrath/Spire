@@ -9,10 +9,10 @@ export function useHomeCover(){
  return [cover,(path:string)=>{if(path)localStorage.setItem(key,path);else localStorage.removeItem(key);setCover(path);}] as const;
 }
 export function HomeCover({cover,fullWidth=false}:{cover:string;fullWidth?:boolean}){
- const [paused,setPaused]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const [reducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  if(!cover)return null;
  const src=attachmentUrl(cover);
- return <div className={fullWidth?"home-cover file-cover":"home-cover"}>{/\.(mp4|webm)$/.test(cover)?<><video key={src} src={src} muted loop playsInline autoPlay={!paused} preload="metadata" aria-label="Home cover video"/><button type="button" onClick={event=>{const video=event.currentTarget.previousElementSibling as HTMLVideoElement;if(video.paused){void video.play().then(()=>setPaused(false)).catch(()=>setPaused(true));}else{video.pause();setPaused(true);}}}>{paused?'Play cover':'Pause cover'}</button></>:<img src={src} alt=""/>}</div>;
+ return <div className={fullWidth?"home-cover file-cover":"home-cover"}>{/\.(mp4|webm)$/.test(cover)?<video key={src} src={src} muted loop playsInline autoPlay={!reducedMotion} preload="metadata" aria-label="Home cover video"/>:<img src={src} alt=""/>}</div>;
 }
 export function HomeCoverSettings({cover,save,upload}:{cover:string;save:(path:string)=>void;upload:(path:string,file:File)=>Promise<void>}){
  const [busy,setBusy]=useState(false),[status,setStatus]=useState('');
