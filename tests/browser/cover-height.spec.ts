@@ -7,11 +7,11 @@ test('cover and hero heights scale responsively without losing crop behavior',as
  await page.addStyleTag({content:css});
  for(const width of [390,673,1280]){
   await page.setViewportSize({width,height:900});
-  await expect(page.locator('.file-cover img')).toHaveCSS('aspect-ratio','7 / 2');
+  await expect(page.locator('.file-cover img')).toHaveCSS('aspect-ratio','5 / 2');
   await expect(page.locator('.file-cover img')).toHaveCSS('object-fit','cover');
-  await expect(page.locator('.project-hero')).toHaveCSS('aspect-ratio','7 / 2');
+  await expect(page.locator('.project-hero')).toHaveCSS('aspect-ratio','5 / 2');
   await expect(page.locator('.home-cover img')).toHaveCSS('object-fit','cover');
   const size=await page.locator('.spire-list-card').evaluate(el=>el.getBoundingClientRect().height);
-  expect(size).toBeGreaterThanOrEqual(88);
+  expect(size).toBeGreaterThanOrEqual(128);
  }
 });

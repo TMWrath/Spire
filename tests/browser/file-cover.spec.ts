@@ -34,7 +34,7 @@ test('file cover uploads, saves its focal position, and can be removed',async({p
  await settings.getByRole('button',{name:'Reposition',exact:true}).click();
  await settings.getByRole('slider',{name:'Cover position'}).focus();
  await page.keyboard.press('End');
- await expect(cover.locator('img')).toHaveCSS('aspect-ratio','7 / 2');
+ await expect(cover.locator('img')).toHaveCSS('aspect-ratio','5 / 2');
  await expect(cover.getByRole('button')).toHaveCount(0);
  for(const width of [320,673,1440]){await page.setViewportSize({width,height:844});await expect(settings).toBeVisible(); expect(await settings.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);}
  await settings.getByRole('button',{name:'Save position'}).click();

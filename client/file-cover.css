@@ -1,4 +1,4 @@
-:root{--spire-cover-ratio:7 / 2;--file-header-inset:clamp(1rem,4vw,3rem)}
+:root{--spire-cover-ratio:5 / 2;--file-header-inset:clamp(1rem,4vw,3rem)}
 .main > .wiki-crumb{margin-block-start:var(--file-header-inset)}
 .file-cover{min-width:0;flex:none;background:var(--panel,#202020)}
 .file-cover>:is(img,video){display:block;width:100%;height:auto;aspect-ratio:var(--spire-cover-ratio);object-fit:cover}
