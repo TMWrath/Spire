@@ -61,6 +61,8 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-gallery-editor output,.wiki-gallery-editor [role=alert]{display:block;overflow-wrap:anywhere}
 .wiki-gallery-editor select{max-width:100%}
 .wiki-column-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}.wiki-column-text,.wiki-image-figure figcaption{white-space:pre-wrap;overflow-wrap:anywhere}.wiki-image-figure{min-width:0;margin:0}.wiki-image-figure figcaption{font-size:.9em;margin-top:.25em}.wiki-column-pair img{max-width:100%;height:auto}.wiki-gallery>div:last-child:nth-child(odd):has(figcaption) img{position:static;height:auto}.wiki-gallery>div:last-child:nth-child(odd):not(:has(figcaption)) figure{height:100%}
+/* Stack both image/text variants image-first when the Wiki content is narrow. */
+@container (max-width: 600px){.wiki-column-pair{grid-template-columns:minmax(0,1fr)}.wiki-column-pair>.wiki-image-figure{grid-row:1}}
 
 
 .wiki-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:.5rem;max-height:18rem;overflow:auto;margin:.5rem 0}.wiki-photo-grid button{min-width:0;padding:.25rem;display:grid;gap:.25rem;text-align:left}.wiki-photo-grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.wiki-photo-grid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem}
