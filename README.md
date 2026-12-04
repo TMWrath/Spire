@@ -10,6 +10,10 @@ Spire calls your collection of files and attachments a **Reliquary**. Documents 
 
 > **Preview software.** Spire is under active development. Back up your data before upgrades. This is currently a single-owner application, not a multi-user collaboration service.
 
+## Live demo
+
+[Try Spire in your browser](https://spiredemo.tmwrath.com/). No sign-in required. Explore a fictional lighthouse restoration workspace with a sample project, wiki, lists, journal, and audio notes. The demo is read-only.
+
 ## Screenshots
 
 Screenshots use fictional demonstration content. No personal workspace or private server appears in these captures.
