@@ -102,6 +102,7 @@ import {VisualGroups,VisualSection,visualGroupColors} from './VisualGroups';
 import {persistOptimisticProjectPin} from './project-pin';
 import {WorkspaceDiagnostics} from './WorkspaceDiagnostics';
 import {setWorkspaceBusyCheck} from './local-recovery';
+import './home-scroll.css';
 import {HomeCover, HomeCoverSettings, useHomeCover} from './HomeCover';
 import {attachmentUrl} from './attachment-urls';
 import {changeProperty} from './properties';
