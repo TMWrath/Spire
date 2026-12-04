@@ -257,7 +257,7 @@ test('Lists creates an explicit portable Markdown presentation and opens its int
  await frame.getByRole('slider',{name:'Vertical position'}).fill('80');
  await expect(options.locator('.list-item-hero')).toHaveCSS('object-position','30% 80%');
  await expect(options.locator('.list-item-hero')).toHaveCSS('object-fit','cover');
- await expect(options.locator('.list-item-hero')).toHaveCSS('aspect-ratio','16 / 5');
+ await expect(options.locator('.list-item-hero')).toHaveCSS('aspect-ratio','16 / 8');
  await update.click();
  await expect(options.getByRole('status')).toHaveText('Saved');
  await rendered.click();

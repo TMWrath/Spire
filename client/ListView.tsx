@@ -1,3 +1,4 @@
+import {ThemedSelect} from './ThemedSelect';
 import {FileBreadcrumb,FileHeading} from './FileBreadcrumb';
 import React,{useEffect,useState} from 'react';
 import {marker,type ListBuilderStyle} from './ListDialog';
@@ -16,6 +17,8 @@ const checkbox=/^(\s*[-*+]\s+\[)([ xX])(\]\s+)/;
 export function ListView({shareAction,note,onSave,uploadImage,onIndex,embeddedTitle,readOnly=false,onDraftChange}:{shareAction?:React.ReactNode;onIndex?:()=>void;embeddedTitle?:string;readOnly?:boolean;note:Note;onSave:(content:string)=>Promise<void>;uploadImage:(file:File)=>Promise<string>;onDraftChange?:(dirty:boolean)=>void}){
  const id=React.useId();
  const [item,setItem]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [addSection,setAddSection]=useState('');
+ const [itemFocused,setItemFocused]=useState(false);
  const [preview,setPreview]=useState<ListBuilderStyle|null>(null);
  const [modeTab,setModeTab]=useState<'list'|'source'>('list');
  const {content}=note, stored=settingsLine.exec(content);
@@ -75,7 +78,7 @@ export function ListView({shareAction,note,onSave,uploadImage,onIndex,embeddedTi
    {error&&modeTab==='source'&&<p role="alert">{error}</p>}
   </div>}
   <div role={readOnly?undefined:"tabpanel"} id={`${id}-panel-list`} aria-labelledby={readOnly?undefined:`${id}-tab-list`} hidden={modeTab!=='list'}>
-  {!readOnly&&!note.deleted&&<form onSubmit={e=>{e.preventDefault();const value=item.trim();if(!value||disabled)return;const marker=mode==='checklist'?'- [ ]':last?.style==='numbered'?'1.':last?.style==='lettered'?'a.':last?.style==='bullets'?'*':'-';const at=last?.end??(stored?.index??content.length);const before=content.slice(0,at),after=content.slice(at);void save((last?before:before.trimEnd())+(last?'\n':'\n\n')+marker+' '+value+(after.startsWith('\n')?after:'\n'+(after?'\n'+after:'')),true);}}><input aria-label="New list item" placeholder="Add an item…" value={item} onChange={e=>setItem(e.target.value)} disabled={disabled}/><button className="primary" disabled={disabled||!item.trim()}>Add item</button></form>}
+  {!readOnly&&!note.deleted&&<form className="list-add-item" onSubmit={e=>{e.preventDefault();const value=item.trim();if(!value||disabled)return;const marker=mode==='checklist'?'- [ ]':last?.style==='numbered'?'1.':last?.style==='lettered'?'a.':last?.style==='bullets'?'*':'-';const target=lists.length>1?(lists.find((section,index)=>String(index)===addSection)??last):last;const at=target?.end??(stored?.index??content.length);const before=content.slice(0,at),after=content.slice(at);void save((target?before:before.trimEnd())+(target?'\n':'\n\n')+marker+' '+value+(after.startsWith('\n')?after:'\n'+(after?'\n'+after:'')),true);}}><div className="list-add-field"><input aria-label="New list item" placeholder="Add an item…" value={item} onChange={e=>setItem(e.target.value)} onFocus={()=>setItemFocused(true)} onBlur={()=>setItemFocused(false)} disabled={disabled}/>{lists.length>1&&<div className="list-section-picker-wrap" data-hidden={itemFocused||!!item} inert={itemFocused||!!item} aria-hidden={itemFocused||!!item}><ThemedSelect aria-label="Section for new item" value={lists.some((_,index)=>String(index)===addSection)?addSection:String(lists.length-1)} onChange={e=>setAddSection(e.target.value)} disabled={disabled}>{lists.map((section,index)=><option key={index} value={String(index)}>{section.title||`Section ${index+1}`}</option>)}</ThemedSelect></div>}</div><button className="primary" disabled={disabled||!item.trim()}>Add item</button></form>}
   {!readOnly&&modeTab==='list'&&<div role="status">{saveStatus}</div>}
   <ListTagEditor label="List tags" values={decodeListTags(listTagLine.exec(content)?.[1])} disabled readOnly onChange={()=>{}}/>
   <TagFilter label="Filter items by tag" tags={itemTags} value={activeFilter} onChange={setFilter}/>
