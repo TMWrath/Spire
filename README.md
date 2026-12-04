@@ -139,3 +139,7 @@ Spire is currently in development, with more features planned for future release
 ## License and credits
 
 Spire is licensed under the [Apache License 2.0](LICENSE). See [Credits and third-party software](CREDITS.md) for the open-source projects, bundled components, and development tools used by Spire.
+
+## Third-party credits
+
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for bundled npm packages and their license notices. In Spire, go to **Settings → About** for these notices and on-device audio credits. Credit any new third-party code or assets in both places and retain their upstream license and copyright notices.
