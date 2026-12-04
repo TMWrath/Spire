@@ -66,3 +66,55 @@ for (const [width,height,visible] of [[390,844,490],[673,850,500],[844,390,200]]
     });
   });
 }
+
+test('short keyboard viewport leaves room for the focused editor under its controls',async({page})=>{
+  await page.setViewportSize({width:460,height:800});
+  await page.goto('/');
+  await page.evaluate(()=>{
+    const host=document.createElement('div');
+    host.className='app';
+    host.style.cssText='position:fixed;inset:0 0 auto;z-index:1000';
+    host.innerHTML='<main class="main" style="height:100%;display:flex;flex-direction:column;overflow:auto"><div style="flex:0 0 310px"></div><div class="canvas editor" style="flex:1"><div contenteditable="true"><p>Test note</p></div></div></main>';
+    document.body.append(host);
+    const field=host.querySelector<HTMLElement>('[contenteditable]')!;
+    field.focus({preventScroll:true});
+    getSelection()!.collapse(field.querySelector('p')!.firstChild!,4);
+    Object.defineProperty(visualViewport!,'height',{value:322});
+    visualViewport!.dispatchEvent(new Event('resize'));
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-keyboard-open','');
+  await expect.poll(async()=> (await page.locator('.canvas.editor').boundingBox())!.height).toBeGreaterThanOrEqual(150);
+  await expect.poll(()=>page.evaluate(()=>getSelection()!.getRangeAt(0).getBoundingClientRect().bottom)).toBeLessThanOrEqual(322);
+});
+
+test('desktop editor keeps focus and fits above a reported onscreen keyboard',async({page})=>{
+  await page.addInitScript(()=>{
+    const keyboard=Object.assign(new EventTarget(),{boundingRect:new DOMRect()});
+    Object.defineProperty(navigator,'virtualKeyboard',{value:keyboard});
+  });
+  await page.goto('/');
+  await page.evaluate(()=>{
+    const host=document.createElement('div');
+    host.className='app';
+    host.style.cssText='position:fixed;inset:0;bottom:auto;z-index:1000';
+    host.innerHTML='<div class="canvas"><textarea aria-label="Desktop source fixture"></textarea></div>';
+    document.body.append(host);
+    host.querySelector('textarea')!.focus({preventScroll:true});
+  });
+  const field=page.getByRole('textbox',{name:'Desktop source fixture'});
+  await field.fill('Draft');
+  await expect(page.locator('html')).not.toHaveAttribute('data-keyboard-open','');
+  const keyboard=async(open:boolean)=>page.evaluate(open=>{
+    const kb=(navigator as Navigator&{virtualKeyboard:EventTarget&{boundingRect:DOMRect}}).virtualKeyboard;
+    kb.boundingRect=open?new DOMRect(0,350,innerWidth,innerHeight-350):new DOMRect();
+    kb.dispatchEvent(new Event('geometrychange'));
+  },open);
+  await keyboard(true);
+  await expect.poll(async()=>{const box=(await field.boundingBox())!;return box.y+box.height;},{timeout:2500}).toBeLessThanOrEqual(350);
+  await expect(field).toBeFocused();
+  await page.keyboard.type(' intact');
+  await keyboard(false);
+  await expect(page.locator('html')).not.toHaveAttribute('data-keyboard-open','');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('Draft intact');
+});
