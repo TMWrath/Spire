@@ -5,6 +5,10 @@ html[data-keyboard-open] .app {
 html[data-keyboard-open] .canvas {
   min-height: 0;
 }
+/* Keep the writing surface usable when the keyboard leaves a very short viewport. */
+html[data-keyboard-open] .main:has(> .canvas :is(textarea, [contenteditable="true"]):focus) > .canvas {
+  min-height: min(10rem, 55vh);
+}
 html[data-keyboard-open] .canvas textarea {
   min-height: 0;
   padding-block: 8px;

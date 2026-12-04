@@ -1,9 +1,35 @@
+// Measure the active line with the same wrapping and typography as the textarea.
+function textareaCaret(field: HTMLTextAreaElement, bounds: DOMRect): DOMRect {
+  const style = getComputedStyle(field);
+  const mirror = document.createElement('div');
+  mirror.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;overflow:hidden;';
+  for (const name of ['font','line-height','letter-spacing','word-spacing','tab-size','text-indent','text-align','direction','padding','overflow-wrap','word-break']) {
+    mirror.style.setProperty(name, style.getPropertyValue(name));
+  }
+  mirror.style.width = `${field.clientWidth}px`;
+  mirror.style.whiteSpace = field.wrap === 'off' ? 'pre' : 'pre-wrap';
+  const offset = field.selectionDirection === 'backward' ? field.selectionStart : field.selectionEnd;
+  mirror.textContent = field.value.slice(0, offset);
+  const tail = document.createElement('span');
+  tail.textContent = field.value.slice(offset) || '\u200b';
+  mirror.append(tail);
+  document.body.append(mirror);
+  const range = document.createRange();
+  range.setStart(tail.firstChild!, 0);
+  range.collapse(true);
+  const caret = range.getBoundingClientRect();
+  mirror.remove();
+  return new DOMRect(bounds.left + field.clientLeft + caret.left - field.scrollLeft,
+    bounds.top + field.clientTop + caret.top - field.scrollTop, caret.width, caret.height);
+}
+
 // Some mobile browsers resize only the visual viewport when the keyboard opens.
 export function installMobileKeyboard() {
   const viewport = window.visualViewport;
   if (!viewport) return;
   const root = document.documentElement;
   const touch = matchMedia('(any-pointer: coarse)');
+  const keyboard = (navigator as Navigator & {virtualKeyboard?: EventTarget & {boundingRect: DOMRectReadOnly}}).virtualKeyboard;
   let frame = 0;
   let layoutWidth = window.innerWidth;
   let restingHeight = window.innerHeight;
@@ -20,13 +46,21 @@ export function installMobileKeyboard() {
       restingHeight = Math.max(restingHeight, height);
     }
     const inset = restingHeight - viewport.height;
-    if (!touch.matches || !editable || Math.abs(viewport.scale - 1) > .01 || inset < 80) {
+    const keyboardBox = keyboard?.boundingRect;
+    const visualBottom = viewport.offsetTop + viewport.height;
+    const fieldBox = editable ? field.getBoundingClientRect() : null;
+    const docked = keyboardBox && fieldBox && keyboardBox.height > 0 &&
+      keyboardBox.left < fieldBox.right && keyboardBox.right > fieldBox.left &&
+      keyboardBox.top > viewport.offsetTop && keyboardBox.top < visualBottom && keyboardBox.bottom >= visualBottom - 1;
+    const bottomEdge = docked ? keyboardBox.top : visualBottom;
+    const viewportOnlyInset = height - viewport.height;
+    if (!editable || Math.abs(viewport.scale - 1) > .01 || (!docked && (touch.matches ? inset : viewportOnlyInset) < 80)) {
       root.style.removeProperty('--spire-keyboard-height');
       root.style.removeProperty('--spire-keyboard-top');
       root.removeAttribute('data-keyboard-open');
       return;
     }
-    root.style.setProperty('--spire-keyboard-height', `${viewport.height}px`);
+    root.style.setProperty('--spire-keyboard-height', `${bottomEdge - viewport.offsetTop}px`);
     root.style.setProperty('--spire-keyboard-top', `${viewport.offsetTop}px`);
     root.setAttribute('data-keyboard-open', '');
     const bounds = field.getBoundingClientRect();
@@ -39,9 +73,21 @@ export function installMobileKeyboard() {
       if (rect.height) target = rect;
     }
     const top = viewport.offsetTop + 8;
-    const bottom = viewport.offsetTop + viewport.height - 8;
-    if (target.bottom <= bottom && target.top >= top) return;
+    const bottom = bottomEdge - 8;
+    if (field instanceof HTMLTextAreaElement) {
+      const caret = textareaCaret(field, bounds);
+      if (caret.height) {
+        const upper = Math.max(top, bounds.top + 4);
+        const lower = Math.min(bottom, bounds.bottom - 4);
+        if (lower > upper) {
+          const before = field.scrollTop;
+          field.scrollTop += caret.bottom > lower ? caret.bottom - lower : Math.min(0, caret.top - upper);
+          target = new DOMRect(caret.x, caret.y - (field.scrollTop - before), caret.width, caret.height);
+        }
+      }
+    }
     if (target === bounds) {
+      if (target.bottom <= bottom && target.top >= top) return;
       field.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
       return;
     }
@@ -59,6 +105,7 @@ export function installMobileKeyboard() {
     }
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  keyboard?.addEventListener('geometrychange', schedule);
   viewport.addEventListener('resize', schedule);
   viewport.addEventListener('scroll', schedule);
   window.addEventListener('resize', schedule);
