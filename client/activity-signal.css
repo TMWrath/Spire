@@ -1,0 +1,15 @@
+.home-widget.home-widget-activity{grid-column:1/-1;min-width:0}
+.activity-signal{min-width:0;padding:16px;color:inherit;background:var(--panel,transparent)}
+.activity-signal h2,.activity-signal p{margin:0 0 8px}.activity-signal p,.signal-legend,.signal-weekdays,.signal-months{color:var(--muted,currentColor)}
+.signal-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.signal-calendar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}.signal-calendar:has(.signal-rail){--signal-label-height:24px;--signal-pitch:15px}
+.signal-weekdays{display:flex;flex-direction:column;padding-top:var(--signal-label-height);font-size:11px}.signal-weekdays span{height:calc(var(--signal-pitch,15px)*2)}
+.signal-rail{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.signal-months,.signal-days{display:grid;grid-template-columns:repeat(var(--signal-weeks),var(--signal-pitch));width:max-content}
+.signal-months{height:var(--signal-label-height);font-size:11px;align-items:center}.signal-months span{white-space:nowrap}
+.signal-days{grid-auto-flow:column;grid-template-rows:repeat(7,var(--signal-pitch));align-items:center;justify-items:center}
+.signal-days button,.signal-legend i{--signal-ink:var(--accent,currentColor);--signal-strength:10%;background:color-mix(in srgb,var(--signal-ink) var(--signal-strength),var(--panel,transparent));border:1px solid var(--border,transparent);border-radius:3px}
+.signal-days button{padding:0;min-width:0;min-height:0;width:calc(var(--signal-pitch) - 3px);height:calc(var(--signal-pitch) - 3px)}
+.signal-days button:hover,.signal-days button:focus-visible,.signal-days button[aria-pressed=true]{outline:1px solid currentColor;outline-offset:-1px}
+.signal-legend i{width:12px;height:12px}.activity-signal [data-level='1']{--signal-strength:30%}.activity-signal [data-level='2']{--signal-strength:48%}.activity-signal [data-level='3']{--signal-strength:68%}.activity-signal [data-level='4']{--signal-strength:90%}
+.signal-details{border-top:1px solid var(--border,currentColor);padding-top:10px}.signal-details ul{max-height:min(8rem,25vh);overflow-y:auto;margin:6px 0 0;padding:2px 4px 2px 20px}.signal-details button{max-width:100%;overflow-wrap:anywhere}

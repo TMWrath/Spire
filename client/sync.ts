@@ -14,7 +14,7 @@ export class Engine{
  readonly cacheKey='server';readonly remote=false;readonly manualLocal=false;
  emit(){for(const listener of this.listeners)listener();}
  async raw(url:string,options:RequestInit={}){return fetch('/api'+url,{...options,signal:options.signal??AbortSignal.timeout(25000)});}
- async request(url:string,options:RequestInit={},csrf?:string){const headers=new Headers(options.headers);if(!(options.body instanceof Blob)&&!headers.has('Content-Type'))headers.set('Content-Type','application/json');if(csrf)headers.set('X-CSRF-Token',csrf);const response=await this.raw(url,{...options,headers});if(!response.ok){const body=await response.json().catch(()=>({error:response.statusText}));throw new ApiError(response.status,body.error,body.details);}return response.json();}
+ async request(url:string,options:RequestInit={},csrf?:string){if(import.meta.env.VITE_SPIRE_DEMO==='true'&&!['GET','HEAD'].includes((options.method??'GET').toUpperCase()))throw new ApiError(403,'This action is unavailable in the public demo.');const headers=new Headers(options.headers);if(!(options.body instanceof Blob)&&!headers.has('Content-Type'))headers.set('Content-Type','application/json');if(csrf)headers.set('X-CSRF-Token',csrf);const response=await this.raw(url,{...options,headers});if(!response.ok){const body=await response.json().catch(()=>({error:response.statusText}));throw new ApiError(response.status,body.error,body.details);}return response.json();}
  private watch?:AbortController;
  private watchSequence(){
   if(typeof window==='undefined')return;

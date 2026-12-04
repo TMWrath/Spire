@@ -10,9 +10,10 @@ export function useHomeCover(){
 }
 export function HomeCover({cover,fullWidth=false}:{cover:string;fullWidth?:boolean}){
  const [reducedMotion]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- if(!cover)return null;
- const src=attachmentUrl(cover);
- return <div className={fullWidth?"home-cover file-cover":"home-cover"}>{/\.(mp4|webm)$/.test(cover)?<video key={src} src={src} muted loop playsInline autoPlay={!reducedMotion} preload="metadata" aria-label="Home cover video"/>:<img src={src} alt=""/>}</div>;
+ const demoVideo=fullWidth&&import.meta.env.VITE_SPIRE_DEMO==='true'&&import.meta.env.VITE_SPIRE_DEMO_HOME_VIDEO==='true'?'/assets/demo-home-hero.mp4':'';
+ const src=cover?attachmentUrl(cover):demoVideo;
+ if(!src)return null;
+ return <div className={fullWidth?"home-cover file-cover":"home-cover"}>{/\.(mp4|webm)$/.test(cover||demoVideo)?<video key={src} src={src} muted loop playsInline autoPlay={!reducedMotion} preload="metadata" aria-label="Home cover video"/>:<img src={src} alt=""/>}</div>;
 }
 export function HomeCoverSettings({cover,save,upload}:{cover:string;save:(path:string)=>void;upload:(path:string,file:File)=>Promise<void>}){
  const [busy,setBusy]=useState(false),[status,setStatus]=useState('');
