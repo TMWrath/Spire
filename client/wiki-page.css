@@ -63,7 +63,8 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-column-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}.wiki-column-text,.wiki-image-figure figcaption{white-space:pre-wrap;overflow-wrap:anywhere}.wiki-image-figure{min-width:0;margin:0}.wiki-image-figure figcaption{font-size:.9em;margin-top:.25em}.wiki-column-pair img{max-width:100%;height:auto}.wiki-gallery>div:last-child:nth-child(odd):has(figcaption) img{position:static;height:auto}.wiki-gallery>div:last-child:nth-child(odd):not(:has(figcaption)) figure{height:100%}
 /* Share floats across siblings, but not across main sections. */
 .wiki-section-flow{display:flow-root;container:wiki-flow / inline-size}
-@container wiki-flow (min-width: 32rem){
+@container wiki-flow (min-width: 19rem){
+ .wiki-section-flow>.wiki-section>.preview,.wiki-section-flow .wiki-column-pair>.preview{overflow:visible}
  .wiki-section-flow>.wiki-section>.wiki-column-pair:has(>.wiki-image-figure:first-child){display:block}
  .wiki-section-flow>.wiki-section>.wiki-column-pair>.wiki-image-figure:first-child{float:left;width:min(46%,20rem);margin:0 .75rem .65rem 0}
  .wiki-section-flow>.wiki-section>.wiki-column-pair:has(>.wiki-image-figure:last-child){clear:both}

@@ -9,16 +9,25 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   expect(setup.ok()).toBeTruthy();
   const image=(alt:string)=>`![${alt}](../Attachments/art.png)`;
   const credit='Photograph: https://example.org/credit';
-  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n### Child\nNested content\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}`;
+  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n### Child\nNested content\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}\n\n## Music\n\n### Artist\n<!-- spire-wiki:image-text -->\n\nShort introduction.\n<!-- spire-image-column -->\n${image('Portrait')}\nCaption\n\n### Favorite song\nThe music continues here.\n\n## Next topic\nNew section.`;
   const saved=await request.post('/api/mutate',{headers:{origin,'X-CSRF-Token':(await setup.json()).csrf},data:{id:randomUUID(),op:randomUUID(),base:0,path:'Wiki/Image study.md',content,deleted:false}});
   expect(saved.ok()).toBeTruthy();
-  await page.route('**/api/attachment?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="green"/></svg>'}));
+  await page.route('**/api/attachment?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="740"><rect width="400" height="740" fill="green"/></svg>'}));
   await page.goto('/');
   const toggle=page.getByRole('button',{name:'Toggle folders',exact:true});
   await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
   if(!await page.locator('.sidebar').isVisible())await toggle.click();
   await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
   await page.getByRole('button',{name:'Image study',exact:true}).click();
+  const portrait=page.locator('.wiki-grid img[alt="Portrait"]');
+  await expect.poll(()=>portrait.evaluate((img:HTMLImageElement)=>img.naturalHeight)).toBeGreaterThan(0);
+  const figure=(await portrait.locator('xpath=ancestor::figure').boundingBox())!;
+  for(const name of ['Artist','Favorite song']){
+   const text=await page.getByRole('heading',{name,exact:true}).evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);const {x,y}=r.getBoundingClientRect();return {x,y};});
+   expect(text.x).toBeGreaterThanOrEqual(figure.x+figure.width);
+   expect(text.y).toBeLessThan(figure.y+figure.height);
+  }
+  expect((await page.getByRole('heading',{name:'Next topic'}).boundingBox())!.y).toBeGreaterThanOrEqual(figure.y+figure.height);
   const dialog=page.getByRole('dialog',{name:'Wiki image viewer'});
   for(const alt of ['Inline','Gallery','Split']){
    const trigger=page.locator(`.wiki-grid img[alt="${alt}"]`);
