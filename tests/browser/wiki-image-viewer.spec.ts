@@ -9,7 +9,7 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   expect(setup.ok()).toBeTruthy();
   const image=(alt:string)=>`![${alt}](../Attachments/art.png)`;
   const credit='Photograph: https://example.org/credit';
-  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n### Child\nNested content\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}\n\n## Music\n\n### Artist\n<!-- spire-wiki:image-text -->\n\nShort introduction.\n<!-- spire-image-column -->\n${image('Portrait')}\nCaption\n\n### Favorite song\nThe music continues here.\n\n## Next topic\nNew section.`;
+  const content=`## Inline\n${image('Inline')}\n\n## Gallery\n<!-- spire-wiki:gallery -->\n\n${image('Gallery')}\n${credit}\n\n### Child\nNested content\n\n## Split\n<!-- spire-wiki:text-image -->\n\nSide text\n<!-- spire-image-column -->\n${image('Split')}\n${credit}\n\n## Music\n\n### Artist\n<!-- spire-wiki:image-text -->\n\nShort introduction.\n<!-- spire-image-column -->\n${image('Portrait')}\nCaption\n\n### Favorite song\nThe music continues here.\n\n## Next topic\n\n### First encounter\n<!-- spire-wiki:text-image -->\n\nA short note.\n<!-- spire-image-column -->\n${image('Right portrait')}\nCaption\n\n### What came next\nThe story continues here.\n\n## End topic\nNew section.`;
   const saved=await request.post('/api/mutate',{headers:{origin,'X-CSRF-Token':(await setup.json()).csrf},data:{id:randomUUID(),op:randomUUID(),base:0,path:'Wiki/Image study.md',content,deleted:false}});
   expect(saved.ok()).toBeTruthy();
   await page.route('**/api/attachment?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="740"><rect width="400" height="740" fill="green"/></svg>'}));
@@ -28,6 +28,16 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
    expect(text.y).toBeLessThan(figure.y+figure.height);
   }
   expect((await page.getByRole('heading',{name:'Next topic'}).boundingBox())!.y).toBeGreaterThanOrEqual(figure.y+figure.height);
+  const right=page.locator('.wiki-grid img[alt="Right portrait"]');
+  await expect.poll(()=>right.evaluate((img:HTMLImageElement)=>img.naturalHeight)).toBeGreaterThan(0);
+  const rightFigure=(await right.locator('xpath=ancestor::figure').boundingBox())!;
+  for(const name of ['First encounter','What came next']){
+   const rect=await page.getByRole('heading',{name,exact:true}).evaluate(el=>{const r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect().toJSON();});
+   expect(rect.right).toBeLessThanOrEqual(rightFigure.x);
+   expect(rect.top).toBeGreaterThanOrEqual(rightFigure.y-1);
+   expect(rect.bottom).toBeLessThan(rightFigure.y+rightFigure.height);
+  }
+  expect((await page.getByRole('heading',{name:'End topic'}).boundingBox())!.y).toBeGreaterThanOrEqual(rightFigure.y+rightFigure.height);
   const dialog=page.getByRole('dialog',{name:'Wiki image viewer'});
   for(const alt of ['Inline','Gallery','Split']){
    const trigger=page.locator(`.wiki-grid img[alt="${alt}"]`);

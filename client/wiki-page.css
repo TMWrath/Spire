@@ -65,9 +65,9 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-section-flow{display:flow-root;container:wiki-flow / inline-size}
 @container wiki-flow (min-width: 19rem){
  .wiki-section-flow>.wiki-section>.preview,.wiki-section-flow .wiki-column-pair>.preview{overflow:visible}
- .wiki-section-flow>.wiki-section>.wiki-column-pair:has(>.wiki-image-figure:first-child){display:block}
- .wiki-section-flow>.wiki-section>.wiki-column-pair>.wiki-image-figure:first-child{float:left;width:min(46%,20rem);margin:0 .75rem .65rem 0}
- .wiki-section-flow>.wiki-section>.wiki-column-pair:has(>.wiki-image-figure:last-child){clear:both}
+ .wiki-section-flow>.wiki-section>.wiki-column-pair:is(.wiki-flow-image-text,.wiki-flow-text-image){display:block;clear:both}
+ .wiki-section-flow>.wiki-section>.wiki-flow-image-text>.wiki-image-figure{float:left;width:min(46%,20rem);margin:0 .75rem .65rem 0}
+ .wiki-section-flow>.wiki-section>.wiki-flow-text-image>.wiki-image-figure{float:right;width:min(46%,20rem);margin:0 0 .65rem .75rem}
  .wiki-section-flow>:is(details,.wiki-section:has(.wiki-gallery,.wiki-infobox,.wiki-attributes,table)) {clear:both}
 }
 /* Stack both image/text variants image-first when the Wiki content is narrow. */
