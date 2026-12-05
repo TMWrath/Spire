@@ -8,7 +8,7 @@ test('Generate offers only import actions and preserves the open draft',async({p
  await page.getByLabel('Username',{exact:true}).fill('generate-editor');
  await page.getByLabel('Password',{exact:true}).fill('disposable-generate-password');
  await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();
  await page.getByRole('button',{name:'Create',exact:true}).click();
  const create=page.getByRole('dialog',{name:'Create from file'});

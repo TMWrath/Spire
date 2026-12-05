@@ -21,7 +21,7 @@ for(const viewport of [{name:'mobile',width:390,height:1800},{name:'desktop',wid
  await page.getByLabel('Username',{exact:true}).fill('owner');
  await page.getByLabel('Password',{exact:true}).fill('correct horse battery staple');
  await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  await page.evaluate(async({tasks,groups})=>{const me=await(await fetch('/api/me')).json();const headers={'Content-Type':'application/json','X-CSRF-Token':me.csrf};await fetch('/api/projects',{method:'POST',headers,body:JSON.stringify({name:'Aurora Launch'})});await fetch('/api/project-tasks/Aurora%20Launch',{method:'PUT',headers,body:JSON.stringify({revision:0,tasks,groups})});},{tasks,groups});
  await page.reload();
  await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();

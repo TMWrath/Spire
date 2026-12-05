@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 for(const touch of [false,true])test.describe(touch?'touch map presentation':'desktop map presentation',()=>{
  test.use({hasTouch:touch,viewport:touch?{width:390,height:844}:{width:1280,height:900}});
  test('folders start closed, picker text is legible, fullscreen preserves graph and opens files',async({page})=>{
-  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('fullscreen-user');await page.getByLabel('Password',{exact:true}).fill('disposable-map-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('fullscreen-user');await page.getByLabel('Password',{exact:true}).fill('disposable-map-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
   const me=await(await page.request.get('/api/me')).json(),headers={'X-CSRF-Token':me.csrf,Origin:new URL(page.url()).origin};
   await page.request.post('/api/folders',{headers,data:{path:'Writing/Nested'}});
   for(const [name,content] of [['Alpha','hello'],['Beta','[[Alpha]]']])await page.request.post('/api/mutate',{headers,data:{op:randomUUID(),id:randomUUID(),base:0,path:'Writing/Nested/'+name+'.md',content,deleted:false}});

@@ -7,7 +7,7 @@ test('Projects puts Add Project above search instead of in the sidebar footer',a
  await page.getByLabel('Password',{exact:true}).fill('correct horse battery staple');
  const setup=await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible();
  await page.getByRole('button',{name:setup?'Create Reliquary':'Sign in',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();
  await page.getByRole('tab',{name:'Projects',exact:true}).click();
  const sidebar=page.locator('.sidebar');

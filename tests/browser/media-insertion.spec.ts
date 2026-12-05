@@ -2,7 +2,7 @@ import {test,expect} from './fixtures';
 import {readFileSync} from 'node:fs';
 import {selectDropdown} from './dropdown';
 import type {Page} from './fixtures';
-async function login(page:Page){await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('file-media');await page.getByLabel('Password',{exact:true}).fill('disposable-media-password');await page.getByRole('button',{name:await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible()?'Create Reliquary':'Sign in',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();}
+async function login(page:Page){await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('file-media');await page.getByLabel('Password',{exact:true}).fill('disposable-media-password');await page.getByRole('button',{name:await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible()?'Create Reliquary':'Sign in',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();}
 async function create(page:Page,name:string,content:string){
  if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();
  await page.getByRole('button',{name:'Create',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Create from file'});await dialog.getByRole('button',{name:/New file/}).click();await page.getByLabel('File name',{exact:true}).fill(name);

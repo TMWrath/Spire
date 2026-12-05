@@ -10,7 +10,7 @@ test.beforeAll(()=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f
 test.afterAll(()=>rmSync(temp,{recursive:true,force:true}));
 async function setup(page:Page){
  await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('voicewriter');await page.getByLabel('Password',{exact:true}).fill(randomUUID());
- await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  await page.getByRole('button',{name:'Create',exact:true}).click();await page.getByRole('dialog',{name:'Create from file'}).getByRole('button',{name:/New file/}).click();await page.getByLabel('File name',{exact:true}).fill('Original');
  await selectDropdown(page.getByLabel('Save in folder'),'__new__');await page.getByLabel('New folder path').fill('Writing');await page.getByRole('button',{name:'Create file',exact:true}).click();
  await page.getByRole('button',{name:'Source',exact:true}).click();await page.getByLabel('Markdown source',{exact:true}).fill('Keep my writing.');
@@ -94,7 +94,7 @@ test('bundled Whistle performs real offline English inference',async({page})=>{
  await expect(dialog.getByLabel('Raw transcript')).toHaveValue(/house|silent|door|morning|story/i,{timeout:120000});await expect(dialog).toContainText('Whistle');
 });
 test('About credits identify Whistle as the only speech model',async({page})=>{
- await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('voicewriter');await page.getByLabel('Password',{exact:true}).fill(randomUUID());await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('voicewriter');await page.getByLabel('Password',{exact:true}).fill(randomUUID());await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('tab',{name:'About',exact:true}).click();const credits=page.getByRole('tabpanel',{name:'About',exact:true});
  await expect(credits).toContainText('Whistle speech-to-text model');await expect(credits).toContainText('Needle 3 runtime');await expect(credits).toContainText('cactus-needle npm wrapper');await expect(credits).not.toContainText(/Whisper|Transformers\.js|ONNX Runtime/);
  await expect(credits.getByRole('link',{name:'Whistle Apache License 2.0'})).toHaveAttribute('href','/voice/licenses/model-Apache-2.0.txt');await expect(credits.getByRole('link',{name:'cactus-needle Apache License 2.0'})).toHaveAttribute('href','/voice/licenses/cactus-needle-Apache-2.0.txt');

@@ -1,7 +1,7 @@
 import {test,expect} from './fixtures';
 test('approved original dot renderer selects actual dots and pauses rendered motion',async({page,context})=>{
  await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('tester');await page.getByLabel('Password',{exact:true}).fill('disposable-test-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();const before=await (await context.request.get('/api/snapshot')).json();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();const before=await (await context.request.get('/api/snapshot')).json();
  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('tab',{name:'Mind map',exact:true}).click();await page.getByLabel('Show demo data').check();await page.getByRole('button',{name:'Back to writing'}).click();if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();
  const map=page.getByRole('region',{name:'Reliquary mind map'}),surface=map.locator('canvas.mind-surface');await expect(surface).toBeVisible({timeout:3000});await expect(surface).toHaveAttribute('data-renderer','original-canvas-dots');
  await expect(surface).toHaveAttribute('data-motion','animated');await page.waitForTimeout(100);const moving=await surface.screenshot();await page.waitForTimeout(350);expect(await surface.screenshot()).not.toEqual(moving);

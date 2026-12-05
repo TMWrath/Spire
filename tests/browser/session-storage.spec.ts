@@ -6,14 +6,14 @@ test('browser sessions show only real published storage and preserve server iden
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/');await expect(page.getByLabel('Device name',{exact:true})).toHaveCount(0);
  await page.getByLabel('Username',{exact:true}).fill(credentials.username);await page.getByLabel('Password',{exact:true}).fill(credentials.password);
- await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
  const me=await page.request.get('/api/me');const identity=await me.json();expect(identity.browser).toBe(true);expect(identity.device).toBeUndefined();expect(await(await page.request.get('/api/devices')).json()).toEqual([]);
  const native=await playwright.request.newContext({baseURL:'http://127.0.0.1:4179',extraHTTPHeaders:{Origin:'http://127.0.0.1:4179'}});
  try{
   const login=await native.post('/api/login',{data:{...credentials,device:'Test phone',installation:{id:randomUUID(),secret:randomUUID()+randomUUID()}}});expect(login.ok()).toBeTruthy();const client=await login.json();
   const id=randomUUID(),snapshot={seq:0,notes:[{id,path:'Writing/Shared.md',content:'Phone original',deleted:false,rev:1,history:[],modified:new Date().toISOString(),templateIds:[]}],folders:['Writing'],styles:{},conflicts:[],attachments:[]};
   expect((await native.put('/api/device-workspaces/self/snapshot',{headers:{'X-CSRF-Token':client.csrf},data:{base:0,snapshot}})).ok()).toBeTruthy();
-  await page.reload();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+  await page.reload();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
   if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();
   await expect(page.getByRole('group',{name:'Device Local workspaces'})).toContainText('Test phone');
   await expect(page.getByRole('group',{name:'Device Local workspaces'})).not.toContainText('Browser');

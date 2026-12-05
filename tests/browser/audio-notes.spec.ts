@@ -6,7 +6,7 @@ async function signIn(page:Page,username:string){
  await page.getByLabel('Password',{exact:true}).fill('disposable-audio-note-password');
  const create=await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible();
  await page.getByRole('button',{name:create?'Create Reliquary':'Sign in',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
 }
 
 async function journey(page:Page,username:string){

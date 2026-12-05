@@ -8,7 +8,7 @@ async function login(page:any){
  await page.getByLabel('Password',{exact:true}).fill(credentials.password);
  const setup=await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible();
  await page.getByRole('button',{name:setup?'Create Reliquary':'Sign in',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
 }
 
 test('Projects is a dedicated workspace and newly created projects stay out of Files',async({page})=>{

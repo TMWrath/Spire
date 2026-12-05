@@ -7,7 +7,7 @@ async function setup(page:any){
  await page.getByLabel('Username',{exact:true}).fill('create'+randomUUID().slice(0,8));
  await page.getByLabel('Password',{exact:true}).fill(randomUUID());
  await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
 }
 
 test('Add File offers direct normal creation without generation actions',async({page})=>{

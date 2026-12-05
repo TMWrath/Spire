@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {audioNoteContent} from '../../shared/audio-notes';
 for(const width of [390,673,1280])test(`Audio Notes lists use the full-width shared player at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:950});await page.goto('/');
- await page.getByLabel('Username',{exact:true}).fill('audio-parity');await page.getByLabel('Password',{exact:true}).fill('audio-parity-test-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await page.getByLabel('Username',{exact:true}).fill('audio-parity');await page.getByLabel('Password',{exact:true}).fill('audio-parity-test-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  const me=await(await page.request.get('/api/me')).json(),headers={Origin:'http://127.0.0.1:4179','X-CSRF-Token':me.csrf};
  for(const path of ['Attachments','Audio Notes','Writing'])expect((await page.request.post('/api/folders',{headers,data:{path}})).ok()).toBeTruthy();
  const asset='Attachments/tone.mp3';expect((await page.request.post('/api/attachments?path='+encodeURIComponent(asset),{headers:{...headers,'Content-Type':'application/octet-stream'},data:readFileSync('tests/fixtures/media/tone.mp3')})).ok()).toBeTruthy();

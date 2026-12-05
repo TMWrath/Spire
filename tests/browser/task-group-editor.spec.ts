@@ -6,7 +6,7 @@ test('task group editor lists only unfinished tasks as distinct cards',async({pa
  await page.getByLabel('Username',{exact:true}).fill('owner');
  await page.getByLabel('Password',{exact:true}).fill('correct horse battery staple');
  await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  const unfinished={id:'11111111-1111-4111-8111-111111111111',title:'Create the responsive launch dashboard',done:false};
  const finished={id:'22222222-2222-4222-8222-222222222222',title:'Approve the completed project brief',done:true};
  await page.evaluate(async({unfinished,finished})=>{const me=await(await fetch('/api/me')).json();const headers={'Content-Type':'application/json','X-CSRF-Token':me.csrf};await fetch('/api/projects',{method:'POST',headers,body:JSON.stringify({name:'Grouping'})});await fetch('/api/project-tasks/Grouping',{method:'PUT',headers,body:JSON.stringify({revision:0,tasks:[unfinished,finished],groups:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',name:'Launch',color:'#cf8799',members:['task:'+unfinished.id,'task:'+finished.id]}]})});},{unfinished,finished});

@@ -4,7 +4,7 @@ for(const width of [390,1280])test(`Overview tasks and optional corresponding fi
  await page.setViewportSize({width,height:850});await page.goto('/');
  await page.getByLabel('Username',{exact:true}).fill('owner');await page.getByLabel('Password',{exact:true}).fill('correct horse battery staple');
  await page.getByRole('button',{name:await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible()?'Create Reliquary':'Sign in',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  const folderStatus=await page.evaluate(async()=>{const me=await(await fetch('/api/me')).json();return (await fetch('/api/folders',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':me.csrf},body:JSON.stringify({path:'Writing'})})).status;});expect(folderStatus).toBe(201);await page.reload();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
  if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();await page.getByRole('tab',{name:'Projects',exact:true}).click();
  await page.getByRole('button',{name:'Add Project',exact:true}).click();

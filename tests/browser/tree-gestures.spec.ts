@@ -1,11 +1,11 @@
 import {test,expect} from './fixtures';
 
 test('tree actions separate trash, icon hold-drag and name click-rename',async({page})=>{
- await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('tree-'+crypto.randomUUID().slice(0,8));await page.getByLabel('Password',{exact:true}).fill('disposable-tree-test-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await page.goto('/');await page.getByLabel('Username',{exact:true}).fill('tree-'+crypto.randomUUID().slice(0,8));await page.getByLabel('Password',{exact:true}).fill('disposable-tree-test-password');await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
  const me=await(await page.request.get('/api/me')).json(),headers={Origin:new URL(page.url()).origin,'X-CSRF-Token':me.csrf};
  for(const path of ['Writing','Archive','Empty'])expect((await page.request.post('/api/folders',{headers,data:{path}})).ok()).toBe(true);
  const id=crypto.randomUUID();expect((await page.request.post('/api/mutate',{headers,data:{id,op:crypto.randomUUID(),base:0,path:'Writing/Original.md',content:'Keep every word',deleted:false}})).ok()).toBe(true);
- await page.reload();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await page.reload();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
  const tree=page.locator('.sidebar');if(!await tree.isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();
  const folder=page.locator('details[data-folder="Writing"]');await folder.getByLabel('Drag folder Writing',{exact:true}).click();
  await expect(page.getByRole('button',{name:'Delete folder Empty',exact:true})).toBeVisible();
@@ -18,5 +18,5 @@ test('tree actions separate trash, icon hold-drag and name click-rename',async({
  const folderName=page.locator('[data-item-name="Archive"]');await folderName.click();await expect(rename).toBeFocused();await rename.fill('Library');await tree.getByRole('button',{name:'Save name',exact:true}).click();await expect(rename).toBeHidden();
  await expect.poll(async()=>{const s=await(await page.request.get('/api/snapshot')).json();return s.notes.find((n:any)=>n.id===id)?.path;}).toBe('Library/Renamed.md');
  await page.getByRole('button',{name:'Delete folder Empty',exact:true}).click();const deletion=page.getByRole('dialog',{name:'Delete empty folder'});await expect(deletion).toBeVisible();await deletion.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.locator('details[data-folder="Empty"]')).toBeVisible();
- await page.reload();await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();const snapshot=await(await page.request.get('/api/snapshot')).json();expect(snapshot.notes.find((n:any)=>n.id===id)).toMatchObject({path:'Library/Renamed.md',content:'Keep every word',deleted:false});
+ await page.reload();await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();const snapshot=await(await page.request.get('/api/snapshot')).json();expect(snapshot.notes.find((n:any)=>n.id===id)).toMatchObject({path:'Library/Renamed.md',content:'Keep every word',deleted:false});
 });

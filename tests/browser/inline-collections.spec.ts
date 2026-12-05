@@ -7,7 +7,7 @@ for(const width of [390,673,1280]) test(`Wiki and Lists create and name rows inl
  await page.getByLabel('Password',{exact:true}).fill('correct horse battery staple');
  const setup=await page.getByRole('button',{name:'Create Reliquary',exact:true}).isVisible();
  await page.getByRole('button',{name:setup?'Create Reliquary':'Sign in',exact:true}).click();
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
  async function showSidebar(){if(!await page.locator('.sidebar').isVisible())await page.getByRole('button',{name:'Toggle folders'}).click();}
  await showSidebar();
  for(const [section,action,folder,tree] of [['Lists','Add List','Lists','List files'],['Wiki','Add Wiki','Wiki','Wiki pages']]){

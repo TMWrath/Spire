@@ -7,7 +7,7 @@ for(const touch of [false,true])test.describe(touch?'touch contextual sidebar Ad
   await page.getByLabel('Username',{exact:true}).fill(`sidebaradd${touch?'touch':'desktop'}`);
   await page.getByLabel('Password',{exact:true}).fill('disposable-sidebar-add-password');
   await page.getByRole('button',{name:'Create Reliquary',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();await expect(page.locator('main')).toBeVisible();
   const sidebar=page.locator('.sidebar');
   const reveal=async()=>{if(!await sidebar.isVisible())await page.getByRole('button',{name:'Toggle folders',exact:true}).click();};
 
