@@ -12,8 +12,8 @@ test('repeated opens reuse loaded content and refresh preserves bodies only at t
  for(let i=0;i<20;i++)assert.equal((await engine.openFile(note)).content,note.content);
  assert.equal(reads,1);
  await engine.sync();assert.equal((await engine.openFile(note)).content,note.content);assert.equal(reads,1);
- engine.request=async()=>({...engine.cache.snapshot,notes:[{...note,rev:4,content:'',contentLoaded:false}]});
- await engine.sync();assert.equal(engine.cache.snapshot.notes[0].contentLoaded,false);
+ engine.request=async(url:string)=>{if(url==='/snapshot')return {...engine.cache.snapshot,notes:[{...note,rev:4,content:'',contentLoaded:false}]};assert.match(url,/\/content$/);reads++;return {...note,rev:4,content:'# Updated'};};
+ await engine.sync();assert.equal((await engine.openFile(note)).content,'# Updated');assert.equal(reads,2);
 });
 
 test('save waits for server acknowledgement and keeps confirmed revision without snapshot roundtrip',async()=>{

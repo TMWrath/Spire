@@ -61,6 +61,14 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-gallery-editor output,.wiki-gallery-editor [role=alert]{display:block;overflow-wrap:anywhere}
 .wiki-gallery-editor select{max-width:100%}
 .wiki-column-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:start}.wiki-column-text,.wiki-image-figure figcaption{white-space:pre-wrap;overflow-wrap:anywhere}.wiki-image-figure{min-width:0;margin:0}.wiki-image-figure figcaption{font-size:.9em;margin-top:.25em}.wiki-column-pair img{max-width:100%;height:auto}.wiki-gallery>div:last-child:nth-child(odd):has(figcaption) img{position:static;height:auto}.wiki-gallery>div:last-child:nth-child(odd):not(:has(figcaption)) figure{height:100%}
+/* Share floats across siblings, but not across main sections. */
+.wiki-section-flow{display:flow-root;container:wiki-flow / inline-size}
+@container wiki-flow (min-width: 32rem){
+ .wiki-section-flow>.wiki-section>.wiki-column-pair:has(>.wiki-image-figure:first-child){display:block}
+ .wiki-section-flow>.wiki-section>.wiki-column-pair>.wiki-image-figure:first-child{float:left;width:min(46%,20rem);margin:0 .75rem .65rem 0}
+ .wiki-section-flow>.wiki-section>.wiki-column-pair:has(>.wiki-image-figure:last-child){clear:both}
+ .wiki-section-flow>:is(details,.wiki-section:has(.wiki-gallery,.wiki-infobox,.wiki-attributes,table)) {clear:both}
+}
 /* Stack both image/text variants image-first when the Wiki content is narrow. */
 @container (max-width: 600px){.wiki-column-pair{grid-template-columns:minmax(0,1fr)}.wiki-column-pair>.wiki-image-figure{grid-row:1}}
 
@@ -76,4 +84,5 @@ html:has(.wiki-page),body:has(.wiki-page){overflow-x:clip}
 .wiki-editor-block.wiki-subsection{margin-inline-start:1rem}.wiki-editor-block>div:not(.wiki-row-header):not([hidden]){padding:.6rem}
 
 .wiki-main-picture{text-align:center;min-width:0}.wiki-main-picture img{max-width:100%;max-height:22rem;object-fit:contain}.wiki-picture-editor{margin-bottom:1rem}
-@media(min-width:900px){.wiki-grid:has(.wiki-main-picture){grid-template-columns:minmax(0,1fr) minmax(14rem,22rem);column-gap:1rem}.wiki-main-picture{grid-column:2;grid-row:1}.wiki-grid:has(.wiki-main-picture)>article{display:contents}.wiki-grid:has(.wiki-main-picture)>article>.wiki-section,.wiki-grid:has(.wiki-main-picture)>article>details{grid-column:1}.wiki-grid:has(.wiki-main-picture)>article>:is(section,details):has(.wiki-attributes){grid-column:2}}
+/* Keep the text column in its own flow so the portrait cannot set Overview's height. */
+@media(min-width:900px){.wiki-grid:has(>:is(.wiki-main-picture,.wiki-portrait-column)){grid-template-columns:minmax(0,1fr) minmax(14rem,22rem);column-gap:1rem;align-items:start}.wiki-grid>:is(.wiki-main-picture,.wiki-portrait-column){grid-column:2;grid-row:1}.wiki-grid:has(>:is(.wiki-main-picture,.wiki-portrait-column))>article{grid-column:1;grid-row:1}.wiki-portrait-column>.wiki-main-picture{margin-bottom:.7rem}.wiki-grid:has(>.wiki-portrait-column)>article{display:contents}.wiki-grid .wiki-lead{grid-column:1;grid-row:1;min-width:0}.wiki-grid .wiki-full-width{grid-column:1/-1;grid-row:2;min-width:0}}

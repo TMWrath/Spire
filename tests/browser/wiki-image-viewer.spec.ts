@@ -15,8 +15,8 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   await page.route('**/api/attachment?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><rect width="900" height="300" fill="green"/></svg>'}));
   await page.goto('/');
   const toggle=page.getByRole('button',{name:'Toggle folders',exact:true});
-  await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();if(!await page.locator('.sidebar').isVisible())await toggle.click();
-  await page.getByRole('tab',{name:'General',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
+  if(!await page.locator('.sidebar').isVisible())await toggle.click();
   await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
   await page.getByRole('button',{name:'Image study',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Wiki image viewer'});
