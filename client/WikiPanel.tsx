@@ -90,7 +90,7 @@ export function WikiPage({shareAction,note,notes,title,source,onTab,onChange,onS
    const stop=parent(sections[i])?Math.min(endOf(i),end):i+1;
    const group=sections.slice(i,stop).map((s,j)=>renderSection(s,i+j,stop>i+1));
    const flow=stop>i+1?<div className="wiki-section-flow">{group}</div>:group[0];
-   blocks.push(!wide&&parent(sections[i])&&i!==glanceIndex?<details key={`mobile-${i}`} className="wiki-mobile-section" open><summary>{label(sections[i])}</summary>{flow}</details>:<React.Fragment key={`block-${i}`}>{flow}</React.Fragment>);
+   blocks.push(!wide&&parent(sections[i])&&i!==glanceIndex?<details key={`mobile-${i}`} className="wiki-mobile-section"><summary>{label(sections[i])}</summary>{flow}</details>:<React.Fragment key={`block-${i}`}>{flow}</React.Fragment>);
    i=stop;
   }
   return blocks;
