@@ -7,3 +7,11 @@
 .settings .account-api-keys details.key-scope {padding:0;border:0}
 .settings .account-api-keys details[open] > div {margin-block:8px}
 .settings .account-api-keys > p {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;overflow-wrap:anywhere}
+
+.key-builder{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem}.key-builder>section{min-width:0;padding:1rem;border:1px solid var(--border,#555);border-radius:.8rem}.key-builder textarea,.key-builder select{width:100%;box-sizing:border-box}.key-builder input[type=checkbox]{width:auto}@media(max-width:800px){.key-builder{grid-template-columns:minmax(0,1fr)}}
+
+.key-tree{max-height:19rem;overflow:auto}.key-tree ul{list-style:none;padding-inline-start:.8rem;border-inline-start:1px solid var(--border,#555)}.key-tree li>div,.key-tree label{display:flex;align-items:center;gap:.45rem}.key-tree li>div{min-height:2.5rem}.key-picker small{display:block}
+
+.account-api-keys .key-presets{display:flex;flex-wrap:wrap;gap:.25rem;min-width:0;border:0;padding:0}.account-api-keys .key-presets button{flex:1 1 auto}.account-api-keys .key-presets button[aria-pressed=true]{background:#eee;color:#171717}.account-api-keys .key-builder>section{border:1px solid #444;border-radius:.7rem;padding:.9rem;min-width:0}
+
+.key-tree .key-op-row{display:grid;grid-template-columns:minmax(6rem,1fr) repeat(4,3rem);align-items:center}.key-tree{overflow-x:auto}.key-op-row>span:first-child{display:flex;align-items:center}.key-op-row input[type=checkbox]{width:auto}
