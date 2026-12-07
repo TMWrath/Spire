@@ -2,7 +2,7 @@ import {test,expect} from './fixtures';
 test.use({serviceWorkers:'block'});
 test('Wiki retains a newer edit while a save is acknowledged',async({page,baseURL})=>{
  const headers={origin:baseURL!};await page.request.post('/api/setup',{headers,data:{reliquary:'Test',username:'writer',password:'disposable-test-password'}});await page.goto('/');
- await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Profile',exact:true})).toBeVisible();const dismiss=page.getByRole('button',{name:'Dismiss announcement'});if(await dismiss.isVisible())await dismiss.click();
  const tabs=page.locator('.sidebar-scroll').getByRole('tablist',{name:'Workspace sections'});await tabs.getByRole('tab',{name:'General',exact:true}).click();await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
  const personal=page.getByRole('tabpanel',{name:'Wiki',exact:true});await page.getByRole('group',{name:'Files creation actions'}).getByRole('button',{name:'Add Wiki',exact:true}).click();await personal.getByRole('textbox',{name:'New name'}).fill('Trial');await personal.getByRole('textbox',{name:'New name'}).press('Enter');await personal.getByRole('button',{name:'Trial',exact:true}).locator('svg').click();
  const view=page.getByRole('region',{name:'Wiki page',exact:true});await view.getByRole('tab',{name:'Source',exact:true}).click();await view.getByRole('button',{name:'Expand Overview',exact:true}).click();const editor=view.getByRole('textbox',{name:'Overview Markdown'});await editor.fill('First edit');

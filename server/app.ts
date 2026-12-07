@@ -1,4 +1,5 @@
 import * as aiFs from 'node:fs';
+import {checkSpelling} from './spell-check.ts';
 import {classifyKeyTab} from '../shared/key-tab-scope';
 import {normalizeListTags,setListLabels} from '../client/list-tags.ts';
 import {taskBoardSchema,emptyTaskBoard} from '../shared/project-tasks.ts';
@@ -103,9 +104,12 @@ export function createApp(root:string,origin:string,options:{contentDirectory?:s
  const aiDir=process.env.SPIRE_AI_DIR||path.join(root,'ai-control');
  const readAI=(key:string)=>{try{return aiFs.readFileSync(path.join(aiDir,key),'utf8')}catch{return ''}};
  const writeAI=(key:string,value:string)=>{aiFs.mkdirSync(aiDir,{recursive:true});aiFs.writeFileSync(path.join(aiDir,key+'.new'),value);aiFs.renameSync(path.join(aiDir,key+'.new'),path.join(aiDir,key));};
- const aiStatus=()=>{const enabled=!!readAI('request'),state=enabled?(readAI('state')||'starting'):'off';let bytes=0;try{bytes=aiFs.statSync(path.join(aiDir,'partial')).size}catch{}return {enabled,state,percent:Math.min(100,Math.floor(bytes/639446688*100)),installed:aiFs.existsSync(path.join(aiDir,'model.gguf')),features:{taskTitle:readAI('taskTitle')!=='off'}}};
+ const aiStatus=()=>{const enabled=!!readAI('request'),state=enabled?(readAI('state')||'starting'):'off';let bytes=0;try{bytes=aiFs.statSync(path.join(aiDir,'partial')).size}catch{}return {enabled,state,percent:Math.min(100,Math.floor(bytes/639446688*100)),installed:aiFs.existsSync(path.join(aiDir,'model.gguf')),features:{taskTitle:readAI('taskTitle')!=='off',spellCheck:readAI('spellCheck')==='on'}}};
  app.get('/api/ai/settings',(req,res)=>{if(res.locals.personalKey||process.env.SPIRE_PUBLIC_DEMO==='1')return res.sendStatus(403);res.set('Cache-Control','no-store').json(aiStatus());});
- app.post('/api/ai/settings',(req,res)=>{if(res.locals.personalKey||process.env.SPIRE_PUBLIC_DEMO==='1')return res.sendStatus(403);const v=z.discriminatedUnion('action',[z.object({action:z.literal('master'),enabled:z.boolean()}),z.object({action:z.literal('feature'),feature:z.literal('taskTitle'),enabled:z.boolean()}),z.object({action:z.literal('remove')})]).parse(req.body);if(v.action==='master')writeAI('request',v.enabled?randomUUID():'');else if(v.action==='feature')writeAI(v.feature,v.enabled?'on':'off');else{if(aiStatus().enabled)return res.sendStatus(409);writeAI('remove','1');}res.set('Cache-Control','no-store').json(aiStatus());});
+ app.post('/api/ai/settings',(req,res)=>{if(res.locals.personalKey||process.env.SPIRE_PUBLIC_DEMO==='1')return res.sendStatus(403);const v=z.discriminatedUnion('action',[z.object({action:z.literal('master'),enabled:z.boolean()}),z.object({action:z.literal('feature'),feature:z.enum(['taskTitle','spellCheck']),enabled:z.boolean()}),z.object({action:z.literal('remove')})]).parse(req.body);if(v.action==='master')writeAI('request',v.enabled?randomUUID():'');else if(v.action==='feature')writeAI(v.feature,v.enabled?'on':'off');else{if(aiStatus().enabled)return res.sendStatus(409);writeAI('remove','1');}res.set('Cache-Control','no-store').json(aiStatus());});
+ const spellAllowed=(res:Response)=>!res.locals.personalKey&&process.env.SPIRE_PUBLIC_DEMO!=='1'&&aiStatus().enabled&&aiStatus().features.spellCheck;
+ app.post('/api/spell-check',async(req,res)=>{if(!spellAllowed(res))return res.sendStatus(403);const text=z.string().max(25000).parse(req.body?.text);const words=z.array(z.string()).max(10000).parse(store.load('spell-dictionary.json')??[]);res.json({findings:await checkSpelling(text,words)});});
+ app.post('/api/spell-dictionary',(req,res)=>{if(!spellAllowed(res))return res.sendStatus(403);const word=z.string().trim().min(2).max(64).regex(/^[\p{L}]+(?:['’][\p{L}]+)*$/u).parse(req.body?.word);const words=z.array(z.string()).max(10000).parse(store.load('spell-dictionary.json')??[]);if(!words.some(w=>w.toLocaleLowerCase()===word.toLocaleLowerCase())){if(words.length>=10000)return res.sendStatus(409);words.push(word);atomic(store.file('spell-dictionary.json'),JSON.stringify(words));}res.json({ok:true});});
  let titleBusy=false;
  app.post('/api/task-title',async(req,res)=>{
   if(res.locals.personalKey||process.env.SPIRE_PUBLIC_DEMO==='1')return res.sendStatus(403);
