@@ -8,15 +8,29 @@ services:
     environment:
       PORT: "4173"
       HOST: "0.0.0.0"
+      SPIRE_AI_DIR: /models
       SPIRE_DATA: /data
       SPIRE_ORIGIN: ${SPIRE_ORIGIN:-http://localhost:4173}
     volumes:
       - spire_data:/data
+      - ai_models:/models
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get({hostname:'127.0.0.1',port:4173,path:'/api/health',headers:{Host:new URL(process.env.SPIRE_ORIGIN).host}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 10s
+  spire-title-engine:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:fd349ea1bebb5b2eb1e31987260d955261d6c9f2d72bf7768d7922e76f0dcb1a
+    restart: unless-stopped
+    entrypoint: ['/bin/sh','/opt/spire-ai.sh']
+    command: []
+    healthcheck: { disable: true }
+    logging: { driver: none }
+    cpus: 2
+    volumes:
+      - ai_models:/models
+      - ./scripts/ai-engine.sh:/opt/spire-ai.sh:ro
 volumes:
+  ai_models:
   spire_data:

@@ -1,0 +1,1 @@
+export function cleanTaskTitle(raw:string){const text=raw.replace(/<think>[\s\S]*?<\/think>/gi,'').trim();if(!text||text.includes('<think>'))throw Error('No title generated');return text.split('\n')[0].replace(/^Title:\s*/i,'').replace(/^["“]|["”]$/g,'').slice(0,240).trim();}
