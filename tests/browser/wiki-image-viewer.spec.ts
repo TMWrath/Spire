@@ -19,6 +19,8 @@ for(const phone of [true,false])test.describe(phone?'phone':'desktop',()=>{
   if(!await page.locator('.sidebar').isVisible())await toggle.click();
   await page.getByRole('group',{name:'Files sections'}).getByRole('button',{name:'Wiki',exact:true}).click();
   await page.getByRole('button',{name:'Image study',exact:true}).click();
+  const dismiss=page.getByRole('button',{name:'Dismiss announcement'});if(await dismiss.isVisible())await dismiss.click();
+  if(phone){const closed=page.locator('.wiki-grid details:not([open]) > summary:visible');while(await closed.count())await closed.first().click();}
   const portrait=page.locator('.wiki-grid img[alt="Portrait"]');
   await expect.poll(()=>portrait.evaluate((img:HTMLImageElement)=>img.naturalHeight)).toBeGreaterThan(0);
   const figure=(await portrait.locator('xpath=ancestor::figure').boundingBox())!;

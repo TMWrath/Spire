@@ -1,0 +1,11 @@
+import {randomUUID} from 'node:crypto';
+import {test,expect} from './fixtures';
+for(const width of [390,673,1440])test('custom tab grants at '+width,async({page,playwright,baseURL})=>{
+ await page.setViewportSize({width,height:900});const origin=baseURL!;
+ const setup=await page.request.post('/api/setup',{headers:{origin},data:{reliquary:'Tab test',username:'owner',password:randomUUID()}});expect(setup.ok()).toBeTruthy();
+ const owner={origin,'X-CSRF-Token':(await setup.json()).csrf};const ids=[randomUUID(),randomUUID()];
+ for(let i=0;i<2;i++)expect((await page.request.post('/api/mutate',{headers:owner,data:{id:ids[i],op:randomUUID(),base:0,path:`Projects/${i?'Other':'First'}/Wiki/Test.md`,content:'test',deleted:false}})).ok()).toBeTruthy();
+ await page.goto('/');await page.getByRole('button',{name:'Profile',exact:true}).click();await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('tab',{name:'Account',exact:true}).click();await page.getByRole('tab',{name:'API keys',exact:true}).click();const dismiss=page.locator('.spire-release-notice button').first();if(await dismiss.isVisible())await dismiss.click();
+ await page.getByLabel('Key name').fill('Scoped project');await page.getByRole('button',{name:'Custom',exact:true}).click();await page.getByRole('button',{name:'Expand Projects'}).click();await page.getByRole('button',{name:'Expand First'}).click();await page.getByLabel('Select First Wiki').check();await expect(page.getByLabel('read First Wiki')).toBeChecked();await expect(page.getByLabel('Select Other Wiki')).toHaveCount(0);
+ await page.getByRole('button',{name:'Create API key'}).click();const secret=page.locator('.account-api-keys input[readonly]');await expect(secret).toBeVisible();const ctx=await playwright.request.newContext({baseURL,extraHTTPHeaders:{authorization:'Bearer '+await secret.inputValue()}});try{await page.getByRole('button',{name:'Hide key'}).click();expect((await ctx.get('/api/key/files/'+ids[0])).status()).toBe(200);expect((await ctx.get('/api/key/files/'+ids[1])).status()).toBe(404);await expect(page.locator('.account-api-keys p').filter({hasText:'Scoped project'})).toContainText('First / wiki');await page.getByRole('button',{name:'Revoke'}).click();expect((await ctx.get('/api/key/files/'+ids[0])).status()).toBe(401);}finally{await ctx.dispose();}
+});
