@@ -1,0 +1,11 @@
+.spell-review { display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+.spell-review > h2, .spell-review > p { margin:0; }
+.spell-review > button { align-self:flex-start; }
+.spell-finding { display:flex; flex-direction:column; gap:12px; min-width:0; padding:14px; border:1px solid var(--border, #555); border-radius:10px; }
+.spell-finding + .spell-finding { margin-top:4px; }
+.spell-finding p { margin:0; line-height:1.45; overflow-wrap:anywhere; }
+.spell-finding-word { align-self:flex-start; font-weight:700; cursor:pointer; }
+.spell-suggestions, .spell-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.spell-replacement { display:flex; flex-direction:column; gap:6px; }
+.spell-replacement input { min-width:0; width:100%; box-sizing:border-box; }
+::highlight(spell-review) { background:#e9c864; color:#191919; }
