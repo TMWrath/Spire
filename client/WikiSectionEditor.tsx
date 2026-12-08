@@ -9,10 +9,10 @@ import {ListView} from './ListView';
 import {TableEditor} from './TableEditor';
 import {findManagedTableAt,managedTableMarkdown} from '../shared/managed-table';
 
-export const wikiTypes={text:'Text',list:'List',infobox:'Infobox',attributes:'Attribute List',image:'Image','text-image':'Text left · Image right','image-text':'Image left · Text right',gallery:'Gallery',table:'Table',markdown:'Direct Markdown'} as const;
+export const wikiTypes={text:'Text',list:'List','list-reference':'Linked list',infobox:'Infobox',attributes:'Attribute List',image:'Image','text-image':'Text left · Image right','image-text':'Image left · Text right',gallery:'Gallery',table:'Table',markdown:'Direct Markdown'} as const;
 export type WikiType=keyof typeof wikiTypes;
 export function wikiWidget(body:string){
- const marker=/^<!-- spire-wiki:(rich-text|text|list|infobox|attributes|image-text|text-image|image|gallery|table|markdown) -->\r?\n(?:\r?\n)?/.exec(body);
+ const marker=/^<!-- spire-wiki:(rich-text|text|list-reference|list|infobox|attributes|image-text|text-image|image|gallery|table|markdown) -->\r?\n(?:\r?\n)?/.exec(body);
  const rich=marker?.[1]==='rich-text';
  return {type:(rich?'text':marker?.[1]??'markdown') as WikiType,value:marker?body.slice(marker[0].length).replace(rich||['list','attributes'].includes(marker[1])?/\n*<!-- \/spire-wiki:(?:rich-text|list|attributes) -->\s*$/:/$^/,''):body,typed:!!marker,rich};
 }
@@ -87,6 +87,7 @@ export function WikiSectionEditor({body,name,onChange,attachments,upload,onBusy,
  }
  if(type==='text')return <WikiTextEditor note={{...note,content:value}} notes={notes} name={name} attachments={attachments} onChange={next=>onChange(`<!-- spire-wiki:rich-text -->\n\n${next}\n\n<!-- /spire-wiki:rich-text -->\n\n`)}/>;
  if(type==='markdown')return <label className="wiki-widget-body">{name} Markdown<textarea className="wiki-markdown-input" value={value} onChange={e=>update(e.target.value)}/></label>;
+ if(type==='list-reference')return <p>Linked to {value.trim()}. Edit items in the original list.</p>;
  if(type==='list')return <ListView embeddedTitle={name} note={{...note,content:value}} uploadImage={async file=>{onBusy(true);try{return await upload(file);}finally{onBusy(false);}}} onSave={async content=>update(content)}/>;
  if(type==='attributes'){
   const rows=attributesFrom(value);
