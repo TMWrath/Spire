@@ -1,0 +1,5 @@
+.list-tag-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-block:.5rem;min-width:0}
+.list-tag-filter>.themed-select{max-width:100%;min-width:0}
+.list-tag-values{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem;margin-block-start:.375rem;min-width:0}
+.list-tag-chip{display:inline-flex;align-items:center;gap:.25rem;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:.35rem;padding:.125rem .4rem;font-size:.8rem;line-height:1.35}
+.spire-list-card .list-tag-chip{background:rgb(0 0 0 / 48%)}
