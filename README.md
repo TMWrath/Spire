@@ -1,33 +1,32 @@
 # Spire
 
-[Owner password change and Docker recovery](documents/password-recovery.md)
+A self-hosted workspace for writing in Markdown, connecting research, and tracking the work that grows out of it.
 
-**A self-hosted workspace for writing, research, and projects.**
+**[Explore the read-only demo](https://spiredemo.tmwrath.com/) · [Watch the 11-second tour](https://spiredemo.tmwrath.com/showcase/tour.mp4) · [Install with Docker](documents/installation/docker.md)**
 
-Write in a visual editor or work directly in Markdown. Keep notes, images, audio, references, and project plans together—without turning your files into a proprietary format.
+![A lighthouse archive in Spire: the article, its evidence and the links to related pages](documents/showcase/wiki.jpg)
 
-Spire calls your collection of files and attachments a **Reliquary**. Documents live in folders; projects have their own space under `Projects/`.
+## Inside the Lantern House archive
 
-> **Preview software.** Spire is under active development. Back up your data before upgrades. This is currently a single-owner application, not a multi-user collaboration service.
+Two clocks disagree about when the ferry left. The fictional workspace in the demo follows that discrepancy from a keeper’s log to the first-light test at a restored lighthouse. Open **Linked Wiki** in the demo guide to follow the evidence yourself. No sign-in is required.
 
-## Live demo
+| Write the observation | Plan the restoration |
+| --- | --- |
+| ![Light Test in Split view, with Markdown beside the formatted observation table](documents/showcase/source.jpg) | ![Lantern House task board with priorities, tags and a linked field checklist](documents/showcase/tasks.jpg) |
+| **Writing & Markdown** shows the same note as editable text and a formatted page. | **Project tasks** keeps the survey, exhibit and light-test work together. |
 
-[Try Spire in your browser](https://spiredemo.tmwrath.com/). No sign-in required. Explore a fictional lighthouse restoration workspace with a sample project, wiki, lists, journal, and audio notes. The demo is read-only.
+<details>
+<summary>See the exhibit checklist on a phone</summary>
 
-## Screenshots
+<img src="documents/showcase/pocket.jpg" alt="Spire’s mobile web layout showing the illustrated Exhibit Walk list" width="320">
 
-Screenshots use fictional demonstration content. No personal workspace or private server appears in these captures.
+The same fictional workspace, in a narrow browser viewport. This is a web capture, not an Android APK screenshot.
 
-### Desktop
+</details>
 
-![Spire desktop writing workspace](documents/screenshots/desktop-editor.png)
+Spire calls your collection of files and attachments a **Reliquary**. Documents live in folders; projects have their own space under `Projects/`. The public demo is read-only. Install your own instance to write, import files and keep your work private.
 
-![Spire desktop home](documents/screenshots/desktop-home.png)
-
-### Mobile
-
-<img src="documents/screenshots/mobile-editor.png" alt="Spire mobile writing workspace" width="360">
-<img src="documents/screenshots/mobile-home.png" alt="Spire mobile home" width="360">
+> **Preview software.** Back up your data before upgrades. See [owner password change and Docker recovery](documents/password-recovery.md) for account recovery.
 
 ## Main features
 
