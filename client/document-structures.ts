@@ -30,6 +30,10 @@ export function documentLists(content:string):DocumentList[]{
   if(heading){title=heading[2].trim();start=before.length-heading[0].length+(heading[0].startsWith('\n')?1:0);}
   result.push({start,end,title,style:first.style,items});i=j;
  }
+ if(/^<!-- spire:list-type recipe -->\r?$/m.test(content)){
+  for(const line of lines){const heading=/^## (Ingredients|Instructions)\s*$/.exec(line.text);if(heading&&!result.some(list=>list.start===line.start)){result.push({start:line.start,end:line.end,title:heading[1],items:[],style:heading[1]==='Ingredients'?'checkboxes':'numbered'});}}
+  result.sort((a,b)=>a.start-b.start);
+ }
  return result;
 }
 

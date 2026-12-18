@@ -1,0 +1,16 @@
+/* Keep setup in one view on laptop and short desktop windows. Fall back to
+   the scrollable single column when width is needed for text or zoom. */
+@media (min-width: 960px) and (max-height: 960px) {
+  #root > main.auth {
+    max-width: 840px; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: 32px; align-content: center; align-items: start;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .auth > .auth-brand { grid-column: 1; grid-row: 1; margin: 0 0 16px; }
+  .auth > h1 { grid-column: 1; grid-row: 2; margin: 0 0 12px; }
+  .auth > h1 + p { grid-column: 1; grid-row: 3; margin: 0; }
+  .auth > form { grid-column: 2; grid-row: 1 / 4; margin: 0; }
+  .auth > form + p { grid-column: 1 / -1; margin: 16px 0 0; }
+  .auth > [role=alert] { grid-column: 1 / -1; }
+}

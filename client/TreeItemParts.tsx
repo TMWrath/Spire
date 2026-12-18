@@ -9,10 +9,11 @@ export function CollectionFileRow({path,name,icon,onOpen,onRename,onDelete}:{pat
 export function ItemIcon({kind,path,onStart,onMove,onEnd}:{kind:'file'|'folder';path:string;onStart:(e:React.PointerEvent)=>void;onMove:(e:React.PointerEvent)=>void;onEnd:(e:React.PointerEvent)=>void}){
  return <span className={`item-drag-handle item-drag-handle-${kind}`} aria-label={`Drag ${kind} ${path}`} title="Hold and move to drag" onPointerDown={e=>{e.stopPropagation();onStart(e);}} onPointerMove={onMove} onPointerUp={onEnd} onPointerCancel={onEnd} onContextMenu={e=>e.preventDefault()}>{kind==='file'?<FileText/>:<Folder/>}</span>;
 }
-export const InlineRename=React.createContext<{path:string;name:string;setName:(name:string)=>void;save:()=>Promise<void>;cancel:()=>void}|null>(null);
+export const InlineRename=React.createContext<{path:string;name:string;setName:(name:string)=>void;save:()=>Promise<void>;creating?:boolean;cancel:()=>void}|null>(null);
 function RenameInput({edit}:{edit:NonNullable<React.ContextType<typeof InlineRename>>}){
  const [busy,setBusy]=useState(false),[error,setError]=useState('');const saving=useRef(false);
  const submit=async()=>{if(saving.current)return;saving.current=true;setBusy(true);setError('');try{await edit.save();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{saving.current=false;setBusy(false);}};
+ if(busy&&edit.creating)return <span className="inline-rename" role="status" onClick={e=>e.stopPropagation()}>{edit.name.trim()} · Creating…</span>;
  return <span className="inline-rename" onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}><input aria-label="New name" enterKeyHint="done" autoFocus onFocus={e=>e.currentTarget.select()} value={edit.name} readOnly={busy} onChange={e=>{setError('');edit.setName(e.target.value);}} onKeyDown={e=>{if(e.nativeEvent.isComposing)return;if(e.key==='Enter'){e.preventDefault();void submit();}if(e.key==='Escape'&&!busy){e.preventDefault();edit.cancel();}}}/><button type="button" aria-label="Save name" disabled={busy} onClick={()=>void submit()}>✓</button><button type="button" aria-label="Cancel rename" disabled={busy} onClick={edit.cancel}>×</button>{error&&<small role="alert">{error}</small>}</span>;
 }
 export function ItemName({path,children,onRename,onOpen,direct=false}:{onOpen?:()=>void;path:string;children:React.ReactNode;onRename:()=>void;direct?:boolean}){

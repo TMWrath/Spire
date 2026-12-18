@@ -1,0 +1,22 @@
+import {useApk} from './apk-assets';
+import {test,expect} from './fixtures';
+test.use({userAgent:'Mozilla/5.0 SpireAndroid/5'});
+for(const width of [390,673])test(`Independent Android updates ${width}`,async({page,baseURL})=>{
+ await useApk(page,baseURL!);await page.setViewportSize({width,height:850});
+ const r=await page.request.post('/api/setup',{headers:{origin:baseURL!},data:{reliquary:'Update test',username:'reader',password:'disposable-test-password'}});expect(r.ok()).toBeTruthy();
+ let code=5, installs=0;
+ await page.route('**/api/android-app/release',route=>route.fulfill({json:{code,version:'test',notes:'App release',hash:'a'.repeat(64)}}));
+ page.on('request',req=>{if(req.url().endsWith('/server-update/install'))installs++;});
+ await page.goto('/');await page.getByRole('button',{name:'Profile',exact:true}).click();await page.getByRole('button',{name:'Settings',exact:true}).click();
+ await page.getByRole('tab',{name:'Account',exact:true}).click();
+ const panel=page.locator('#android-updates');const check=panel.getByText('Check for updates');
+ await check.click();await expect(panel).toContainText('up to date');
+ let phase='missing';
+ await page.route('**/api/android-app/local/*',route=>route.fulfill({json:{phase,done:40,total:100}}));
+ code=6;await check.click();await expect(panel.getByText('Download',{exact:true})).toBeVisible({timeout:3000});
+ phase='downloading';await check.click();await expect(panel.getByRole('progressbar')).toHaveAttribute('value','40');
+ phase='ready';await expect(panel.getByText('Install',{exact:true})).toBeVisible();
+ await check.click();await expect(panel.getByText('Install',{exact:true})).toBeVisible();
+ phase='missing';await check.click();await expect(panel.getByText('Download',{exact:true})).toBeVisible();
+ await expect(page.locator('#server-updates')).toBeVisible();expect(installs).toBe(0);
+});

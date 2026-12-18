@@ -1,0 +1,6 @@
+/.local/
+/dist/
+/artifacts/
+/test-results/
+/.test-data/
+/android/build/

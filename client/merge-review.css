@@ -1,0 +1,12 @@
+.conflict-context-section,.conflict-context-section .conflict,.merge-review,.merge-review fieldset{min-width:0;max-width:100%;overflow-wrap:anywhere;box-sizing:border-box}
+.conflict-context-section pre{white-space:pre-wrap;overflow:auto;max-height:18rem}
+.merge-review fieldset{margin:.75rem 0;padding:.65rem;border:1px solid #444;border-radius:8px}
+.merge-review h4{margin:.65rem 0 .3rem}
+.merge-review textarea{width:100%;box-sizing:border-box;min-height:8rem;resize:vertical;white-space:pre-wrap}
+.merge-review textarea[aria-label="Final preview"]{min-height:13rem}
+.conflict-context-section .conflict-actions{display:flex;gap:5px;flex-wrap:wrap;margin:.6rem 0}
+.conflict-context-section button{white-space:normal;max-width:100%;min-height:38px}
+.conflict-context-section button[aria-pressed=true]{background:#303030;outline:1px solid currentColor}
+.conflict-context-section summary{cursor:pointer;padding:.45rem 0}
+.pending-review-links{display:grid;gap:.3rem;margin:.5rem 0;max-height:10rem;overflow:auto}
+.pending-review-links button{text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:44px}

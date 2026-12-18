@@ -1,0 +1,16 @@
+body:has(.main>.focus-title) :is(.spire-release-notice,.workspace>aside,.app>header,.workspace-status){display:none!important}
+.app .workspace:has(.focus-title){display:flex!important;flex:1;min-height:0}
+.app .workspace .main:has(>.focus-title){position:fixed!important;inset:var(--spire-keyboard-top,0px) 0 auto!important;height:var(--spire-keyboard-height,100dvh)!important;width:100%!important;max-width:none!important;display:flex!important;flex-direction:column;padding:0!important;gap:0!important;background:var(--bg,#101010);z-index:45;overflow:hidden}
+.main:has(>.focus-title)>:is(.note-crumb-row,.note-toolbar,.file-heading,.editor-tabs,.mobile-edit-bar,footer,.file-toolbar,.toolbar){display:none!important}
+.main>.focus-title,.main>.focus-format{display:flex;align-items:center;flex:none;box-sizing:border-box;width:min(100%,760px);margin-inline:auto;padding:14px 10px 2px 22px;gap:8px}
+.focus-title strong{font-size:1.55rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.main :is(.focus-title,.focus-format) button{display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:none;color:inherit;opacity:.75}
+.main :is(.focus-title,.focus-format) button:hover{background:var(--surface-hover);opacity:1}
+.main>.focus-format{order:10;justify-content:space-evenly;padding:0 4px env(safe-area-inset-bottom);border-top:1px solid var(--line-subtle)}
+.main:not(:has(.canvas :focus))>.focus-format:not(:focus-within){display:none}
+.app .main:has(>.focus-title)>.canvas.editor{min-height:0!important;flex:1;max-height:none;width:min(100%,760px);margin-inline:auto;padding:0;scroll-padding-bottom:32px}
+.main:has(>.focus-title) .canvas>.document-editor{padding:10px 22px 40px!important;border:0;background:transparent;box-sizing:border-box;width:100%;max-width:none}
+.main .file-heading:has(>.focus-enter){display:flex;flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;padding-inline-end:10px!important}
+.main .file-heading:has(>.focus-enter)>h1{min-width:0;flex:1}
+.main .file-heading>.focus-enter{margin-inline-start:auto;flex:0 0 44px;display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:0;color:inherit;cursor:pointer}
+.main .file-heading>.focus-enter:hover{background:var(--surface-hover)}

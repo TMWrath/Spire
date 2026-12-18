@@ -23,7 +23,7 @@ import {Markdown} from '@tiptap/markdown';
 import Underline from '@tiptap/extension-underline';
 import {TaskList,TaskItem} from '@tiptap/extension-list';
 import {marked} from 'marked';
-import DOMPurify from 'dompurify';
+import {sanitizeMedia} from './attachment-urls';
 import {renderMarkdown} from './markdown';
 import {touchEditing} from './editor-focus';
 import {capitalizeCell} from './rich-capitalization';
@@ -54,11 +54,23 @@ function BodyEditor({note,notes,attachments,fileCss,keyboardEnabled=true,onBlur,
    if(parsed.length===1){const key=JSON.stringify(parsed[0]);originals.current.set(key,[...(originals.current.get(key)??[]),raw]);}
    content.push(...parsed);
   }
-  const next={type:'doc',content:content.length?content:[{type:'paragraph'}]};if(!editor.state.doc.eq(editor.schema.nodeFromJSON(next))){editor.chain().setContent(next,{emitUpdate:false}).setMeta('addToHistory',false).run();resetQuickFormat(editor);}last.current=source;loaded.current=editor;
+  const next={type:'doc',content:content.length?content:[{type:'paragraph'}]};
+  const before=editor.state.doc,after=editor.schema.nodeFromJSON(next);
+  const start=before.content.findDiffStart(after.content),end=before.content.findDiffEnd(after.content);
+  if(start!==null&&end){
+   // Map the live selection and undo history through only the changed slice.
+   // Common prefix/suffix can overlap for repeated text.
+   const overlap=Math.max(0,start-Math.min(end.a,end.b));
+   const tr=editor.state.tr.replace(start,end.a+overlap,after.slice(start,end.b+overlap));
+   if(loaded.current===editor&&tr.doc.eq(after))editor.view.dispatch(tr.setMeta('preventUpdate',true).setMeta('addToHistory',false));
+   else editor.chain().setContent(next,{emitUpdate:false}).setMeta('addToHistory',false).run();
+   resetQuickFormat(editor);
+  }
+  last.current=source;loaded.current=editor;
  };
  const Preserved=Node.create({name:'preservedBlock',group:'block',atom:true,selectable:true,draggable:false,addAttributes:()=>({source:{default:'',rendered:false}}),parseHTML:()=>[],renderHTML:()=>['div',{'data-preserved-block':'true'}],renderMarkdown:node=>trimBlockNewlines(String(node.attrs?.source??'')),addNodeView:()=>({node,getPos})=>{
   const dom=document.createElement('div');dom.className='preserved-document-block';dom.contentEditable='false';
-  const imageSession:{open:number|null;left?:string;top?:string}={open:null};const view=document.createElement('div');dom.append(view);let disposeAudio=()=>{};let rendered='';const refresh=()=>{dom.toggleAttribute('data-letter-break',/^\s*<div\s+style=["']break-after:\s*page;?["']\s*>\s*<\/div>\s*$/.test(String(node.attrs.source)));const c=callbacks.current,html=DOMPurify.sanitize(renderMarkdown({...c.note,content:String(node.attrs.source)},c.notes,c.attachments));if(html!==rendered){disposeAudio();view.innerHTML=html;const audio=mountEditorAudio(view,(index,display)=>{const current=loaded.current,pos=getPos();if(pos===undefined||!current?.isEditable||current.state.doc.nodeAt(pos)?.attrs.source!==node.attrs.source)return;const source=setAudioDisplay(String(node.attrs.source),index,display);if(source!==node.attrs.source)current.view.dispatch(current.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,source}));}),video=enhanceVideos(view);const images=mountImageSizing(view,String(node.attrs.source),()=>!callbacks.current.note.deleted,source=>{const current=loaded.current,pos=getPos();if(pos===undefined||!current?.isEditable||current.state.doc.nodeAt(pos)?.attrs.source!==node.attrs.source)return;current.view.dispatch(current.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,source}));},imageSession,{get:src=>{const c=callbacks.current;if(!c.note.path.startsWith('Projects/'))return null;const path=imageAttachmentPath(c.note.path,src);if(!path)return null;const map=metadata(prefix.current).properties.spire_image_tags as Record<string,string[]>|undefined;return Array.isArray(map?.[path])?map![path]:[];},save:(src,tags)=>{const path=imageAttachmentPath(callbacks.current.note.path,src);if(!path)return;const previous=prefix.current;prefix.current=setImageTags(previous,path,tags);last.current=prefix.current+last.current.slice(previous.length);callbacks.current.onChange(last.current);}});disposeAudio=()=>{audio();video();images();};rendered=html;}};refresh();mediaViews.current.add(refresh);
+  const imageSession:{open:number|null;left?:string;top?:string}={open:null};const view=document.createElement('div');dom.append(view);let disposeAudio=()=>{};let rendered='';const refresh=()=>{dom.toggleAttribute('data-letter-break',/^\s*<div\s+style=["']break-after:\s*page;?["']\s*>\s*<\/div>\s*$/.test(String(node.attrs.source)));const c=callbacks.current,html=sanitizeMedia(renderMarkdown({...c.note,content:String(node.attrs.source)},c.notes,c.attachments));if(html!==rendered){disposeAudio();view.innerHTML=html;const audio=mountEditorAudio(view,(index,display)=>{const current=loaded.current,pos=getPos();if(pos===undefined||!current?.isEditable||current.state.doc.nodeAt(pos)?.attrs.source!==node.attrs.source)return;const source=setAudioDisplay(String(node.attrs.source),index,display);if(source!==node.attrs.source)current.view.dispatch(current.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,source}));}),video=enhanceVideos(view);const images=mountImageSizing(view,String(node.attrs.source),()=>!callbacks.current.note.deleted,source=>{const current=loaded.current,pos=getPos();if(pos===undefined||!current?.isEditable||current.state.doc.nodeAt(pos)?.attrs.source!==node.attrs.source)return;current.view.dispatch(current.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,source}));},imageSession,{get:src=>{const c=callbacks.current;if(!c.note.path.startsWith('Projects/'))return null;const path=imageAttachmentPath(c.note.path,src);if(!path)return null;const map=metadata(prefix.current).properties.spire_image_tags as Record<string,string[]>|undefined;return Array.isArray(map?.[path])?map![path]:[];},save:(src,tags)=>{const path=imageAttachmentPath(callbacks.current.note.path,src);if(!path)return;const previous=prefix.current;prefix.current=setImageTags(previous,path,tags);last.current=prefix.current+last.current.slice(previous.length);callbacks.current.onChange(last.current);}});disposeAudio=()=>{audio();video();images();};rendered=html;}};refresh();mediaViews.current.add(refresh);
   dom.append(view);
   return {dom,update:next=>{if(next.type!==node.type)return false;node=next;refresh();return true;},stopEvent:()=>true,ignoreMutation:()=>true,destroy:()=>{disposeAudio();mediaViews.current.delete(refresh);}};
  }});

@@ -32,7 +32,7 @@ export function RevisionHistory({note,restore,loadHistory,loadParents}:{note:Not
  </div>;
 }
 
-function RevisionDiff({previous,current}:{previous:Revision|undefined;current:Revision}){
+export function RevisionDiff({previous,current}:{previous:Revision|undefined;current:Revision}){
  const d=revisionChanges(previous,current);
  const visible=d.rows.map((row,i)=>row.kind!=='same'||d.rows.slice(Math.max(0,i-3),i+4).some(r=>r.kind!=='same'));
  return <div className="revision-diff" role="region" aria-label="Line changes">{d.rows.map((row,i)=>!visible[i]?(i===0||visible[i-1]?<div key={i} className="diff-gap">Unchanged lines omitted</div>:null):<div className={`diff-line diff-${row.kind}`} key={i}><span className="diff-number">{row.oldLine??''}</span><span className="diff-number">{row.newLine??''}</span><span aria-label={row.kind}>{row.kind==='added'?'+':row.kind==='removed'?'−':' '}</span><code>{row.text||' '}</code></div>)}</div>;

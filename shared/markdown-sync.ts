@@ -8,14 +8,14 @@ export type MergePart={kind:'text';text:string}|{kind:'conflict';base:string;loc
 export type MergeResult={clean:boolean;content:string|null;parts:MergePart[]};
 export type MergeChoice='local'|'server'|'both'|{text:string};
 const lines=(text:string)=>text.match(/[^\n]*\n|[^\n]+$/g)??[];
-function edits(base:string[],next:string[]):Hunk[]{
- const diff=diffArrays(base,next,{timeout:1000});
+function edits(base:string[],next:string[],bounded=false):Hunk[]{
+ const diff=diffArrays(base,next,bounded?{timeout:25,maxEditLength:512}:{timeout:1000});
  if(!diff)throw Error('File comparison exceeded its budget; manual review required');
  let pos=0,pending:Hunk|undefined;const result:Hunk[]=[];
  for(const part of diff){
   if(!part.added&&!part.removed){if(pending){result.push(pending);pending=undefined;}pos+=part.count;continue;}
   pending??={start:pos,end:pos,lines:[]};
-  if(part.removed){pos+=part.count;pending.end=pos;}else pending.lines.push(...part.value);
+  if(part.removed){pos+=part.count;pending.end=pos;}else for(const line of part.value)pending.lines.push(line);
  }
  if(pending)result.push(pending);return result;
 }
@@ -33,9 +33,14 @@ function overlaps(a:Hunk,b:Hunk){
 }
 export function mergeMarkdown(base:string,local:string,server:string):MergeResult{
  if(local===server||local===base||server===base){const content=local===base?server:local;return {clean:true,content,parts:[{kind:'text',text:content}]};}
+ // Never allocate a line array or a fieldset per newline on pathological input.
+ const manual=():MergeResult=>({clean:false,content:null,parts:[{kind:'conflict',base,local,server,start:0,end:0}]});
+ if(base.length+local.length+server.length>1_200_000)return manual();
+ for(const text of [base,local,server]){let count=0;for(let i=0;i<text.length;i++)if(text.charCodeAt(i)===10&&++count>20000)return manual();}
  const source=lines(base);let all:(Hunk&{side:'local'|'server'})[];
- try{all=[...edits(source,lines(local)).map(h=>({...h,side:'local' as const})),...edits(source,lines(server)).map(h=>({...h,side:'server' as const}))].sort((a,b)=>a.start-b.start||a.end-b.end);}
- catch{return {clean:false,content:null,parts:[{kind:'conflict',base,local,server,start:0,end:source.length}]};}
+ try{all=[...edits(source,lines(local),true).map(h=>({...h,side:'local' as const})),...edits(source,lines(server),true).map(h=>({...h,side:'server' as const}))].sort((a,b)=>a.start-b.start||a.end-b.end);}
+ catch{return manual();}
+ if(all.length>256)return manual();
  const groups:typeof all[]=[];
  for(const h of all){const last=groups.at(-1);if(last?.some(other=>overlaps(other,h)))last.push(h);else groups.push([h]);}
  const parts:MergePart[]=[];let cursor=0;
@@ -51,5 +56,5 @@ export function mergeMarkdown(base:string,local:string,server:string):MergeResul
  parts.push({kind:'text',text:source.slice(cursor).join('')});const clean=parts.every(p=>p.kind==='text');return {clean,parts,content:clean?parts.map(p=>p.kind==='text'?p.text:'').join(''):null};
 }
 export function resolveMerge(result:MergeResult,choices:Record<number,MergeChoice>):string{
- let i=0;return result.parts.map(p=>{if(p.kind==='text')return p.text;const choice=choices[i++];if(!choice)throw Error('Unresolved merge section');return typeof choice==='object'?choice.text:choice==='both'?p.local+p.server:p[choice];}).join('');
+ let i=0;return result.parts.map(p=>{if(p.kind==='text')return p.text;const choice=choices[i++];if(!choice)throw Error('Unresolved merge section');return typeof choice==='object'?choice.text:choice==='both'?p.local+(p.local&&p.server&&!p.local.endsWith('\n')?'\n':'')+p.server:p[choice];}).join('');
 }

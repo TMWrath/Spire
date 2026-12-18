@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Pencil,Plus,Trash2} from 'lucide-react';
 import {ProjectPinIcon} from './ProjectPinIcon';
+import {attachmentUrl} from './attachment-urls';
 import './visual-groups.css';
 
 export type VisualEntry={id:string;label:string;node:React.ReactNode};
@@ -13,7 +14,7 @@ const groupForeground=(color?:string)=>color?.toLowerCase()==='#000000'?'#ffffff
 export function VisualSection({name,index,children,project=false,color,icon,hero,heroX=50,heroY=50,pinned=false,onPin,onEdit,progress,onTasks,onAdd,onDelete}:{name:string;index:number;children:React.ReactNode;project?:boolean;color?:string;icon?:string;hero?:string;heroX?:number;heroY?:number;pinned?:boolean;onPin?:()=>void;onEdit?:()=>void;progress?:number;onTasks?:()=>void;onAdd?:()=>void;onDelete?:()=>void}){
  const [collapsed,setCollapsed]=useState(true);
  const groupColor=validColor(color)?color!:visualGroupColors[index%visualGroupColors.length];
- const media=(path:string)=>'/api/attachment?path='+encodeURIComponent(path);
+ const media=attachmentUrl;
  return <section className={`visual-section${project?' project-visual-section':''}`} aria-label={(project?'Project ':'Group ')+name} style={{'--group-color':groupColor,'--group-action-border':groupColor.toLowerCase()==='#000000'?'#b5b5b5':undefined,'--group-foreground':groupForeground(groupColor),'--project-hero-x':heroX+'%','--project-hero-y':heroY+'%'} as React.CSSProperties}>
   <div className="visual-section-title"><button type="button" className="visual-section-toggle" aria-label={`${collapsed?'Expand':'Collapse'} ${project?'project':'group'} ${name}`} aria-expanded={!collapsed} onClick={()=>setCollapsed(v=>!v)}>{project&&icon&&<img className="project-icon" src={media(icon)} alt=""/>}{name}</button><div className="visual-section-actions">{project&&onPin&&<button type="button" className="visual-section-edit project-pin" aria-label={`${pinned?'Unpin':'Pin'} project ${name}`} aria-pressed={pinned} onClick={onPin}><ProjectPinIcon pinned={pinned}/></button>}{(!project||!collapsed)&&onTasks&&<button type="button" className="visual-section-edit" aria-label={`Tasks for ${name}`} onClick={onTasks}>{progress??0}%</button>}{(!project||!collapsed)&&onAdd&&<button type="button" className="visual-section-edit" aria-label={`Add items to ${name}`} onClick={onAdd}><Plus aria-hidden="true"/></button>}{(!project||!collapsed)&&onEdit&&<button type="button" className="visual-section-edit" aria-label={`Edit ${project?'project':'group'} ${name}`} onClick={onEdit}><Pencil aria-hidden="true"/></button>}{project&&!collapsed&&onDelete&&<button type="button" className="visual-section-edit" aria-label={`Delete project ${name}`} onClick={onDelete}><Trash2 aria-hidden="true"/></button>}</div></div>
   <div className="visual-slide" data-open={!collapsed} inert={collapsed}><div className="visual-slide-inner">
