@@ -26,7 +26,11 @@ The same fictional workspace, in a narrow browser viewport. This is a web captur
 
 ## Lists
 
-A Spire List can hold items you check off and steps you follow in order. The screenshots below show both in one recipe: **White Truffle Savory Chicken with Apple Wood Bacon and Muenster Cheese**.
+A Spire List can hold items you check off and steps you follow in order.
+
+### Recipes
+
+The screenshots below show both in one recipe: **White Truffle Savory Chicken with Apple Wood Bacon and Muenster Cheese**.
 
 **Ingredient checklist.** The cover photo shows the finished dish. Below it, each ingredient has its own checkbox, so you can mark what’s on the counter and see what’s still missing.
 
