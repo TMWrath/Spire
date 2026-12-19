@@ -22,20 +22,19 @@ Two clocks disagree about when the ferry left. The fictional workspace in the de
 
 The same fictional workspace, in a narrow browser viewport. This is a web capture, not an Android APK screenshot.
 
-### Lists in the kitchen
-
-**White Truffle Savory Chicken with Apple Wood Bacon and Muenster Cheese** is a recipe from T.M. Wrath’s kitchen. The finished-dish photo sits above a checklist, so you can mark off ingredients as you set them out. The cooking instructions stay numbered separately: flip the chicken but leave the bacon in place, wrap it later, and save the truffle oil for the finish.
-
-![Spire Lists showing the finished chicken, recipe title, and ingredient checkboxes](documents/showcase/recipe-ingredients.jpg)
-
-<details>
-<summary>See the seven cooking steps in Spire</summary>
-
-![Numbered cooking instructions, from preheating the oven to the final three spritzes of white truffle oil](documents/showcase/recipe-instructions.jpg)
-
 </details>
 
-</details>
+## Lists
+
+A Spire List can hold items you check off and steps you follow in order. The screenshots below show both in one recipe: **White Truffle Savory Chicken with Apple Wood Bacon and Muenster Cheese**.
+
+**Ingredient checklist.** The cover photo shows the finished dish. Below it, each ingredient has its own checkbox, so you can mark what’s on the counter and see what’s still missing.
+
+![Recipe List showing the finished chicken above the ingredient checkboxes](documents/showcase/recipe-ingredients.jpg)
+
+**Numbered instructions.** The method has its own section. Each step keeps its place regardless of which ingredients you’ve checked off. You can fold either section by selecting its heading.
+
+![The same List showing all seven numbered instructions, from preheating the oven to finishing with white truffle oil](documents/showcase/recipe-instructions.jpg)
 
 Spire calls your collection of files and attachments a **Reliquary**. Documents live in folders; projects have their own space under `Projects/`. The public demo is read-only. Install your own instance to write, import files and keep your work private.
 
